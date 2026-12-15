@@ -1,0 +1,712 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVerificationCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 64 && code.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSuperAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'buanaw01@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (
+        isEmailVerified() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTimeString(val) {
+      return val is string && val.size() == 5 && val.matches('^[0-9]{2}:[0-9]{2}$');
+    }
+
+    function isValidTimeWithSeconds(val) {
+      return val is string && val.size() == 8 && val.matches('^[0-9]{2}:[0-9]{2}:[0-9]{2}$');
+    }
+
+    function isValidLat(val) {
+      return val is number && val >= -90 && val <= 90;
+    }
+
+    function isValidLng(val) {
+      return val is number && val >= -180 && val <= 180;
+    }
+
+    function isValidDistance(val) {
+      return val is number && val >= 0 && val <= 20000000;
+    }
+
+    function isValidScore(val) {
+      return val is int && val >= 0 && val <= 100;
+    }
+
+    function isValidAbsentCount(val) {
+      return val is int && val >= 0 && val <= 365;
+    }
+
+    function isValidTranscriptScores(scores) {
+      return scores is map &&
+        scores.keys().hasAll([
+          'disiplin',
+          'kerjaSama',
+          'prestasiKerja',
+          'inisiatif',
+          'sikap',
+          'kerajinan',
+          'tanggungJawab',
+          'pengetahuanPekerjaan',
+          'kualitasPekerjaan',
+          'kecepatanKerja',
+          'kerapihan',
+          'loyalitasKerja',
+          'sakit',
+          'izin',
+          'alfa'
+        ]) &&
+        scores.keys().hasOnly([
+          'disiplin',
+          'kerjaSama',
+          'prestasiKerja',
+          'inisiatif',
+          'sikap',
+          'kerajinan',
+          'tanggungJawab',
+          'pengetahuanPekerjaan',
+          'kualitasPekerjaan',
+          'kecepatanKerja',
+          'kerapihan',
+          'loyalitasKerja',
+          'sakit',
+          'izin',
+          'alfa'
+        ]) &&
+        isValidScore(scores.disiplin) &&
+        isValidScore(scores.kerjaSama) &&
+        isValidScore(scores.prestasiKerja) &&
+        isValidScore(scores.inisiatif) &&
+        isValidScore(scores.sikap) &&
+        isValidScore(scores.kerajinan) &&
+        isValidScore(scores.tanggungJawab) &&
+        isValidScore(scores.pengetahuanPekerjaan) &&
+        isValidScore(scores.kualitasPekerjaan) &&
+        isValidScore(scores.kecepatanKerja) &&
+        isValidScore(scores.kerapihan) &&
+        isValidScore(scores.loyalitasKerja) &&
+        isValidAbsentCount(scores.sakit) &&
+        isValidAbsentCount(scores.izin) &&
+        isValidAbsentCount(scores.alfa);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidParticipant(data) {
+      return data.keys().hasAll([
+        'uid',
+        'googleEmail',
+        'nama',
+        'nimNisn',
+        'jenjang',
+        'jenisKegiatan',
+        'instansi',
+        'jurusan',
+        'tanggalMulai',
+        'tanggalSelesai',
+        'judulPenelitian',
+        'kartuNama',
+        'kartuTipe',
+        'kartuUkuran',
+        'sertifikatDisahkan',
+        'tanggalPengesahan',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid',
+        'googleEmail',
+        'nama',
+        'nimNisn',
+        'tempatTanggalLahir',
+        'jenjang',
+        'jenisKegiatan',
+        'instansi',
+        'jurusan',
+        'tanggalMulai',
+        'tanggalSelesai',
+        'judulPenelitian',
+        'pembimbing',
+        'penempatanBidang',
+        'statusVerifikasi',
+        'catatanVerifikasi',
+        'kartuNama',
+        'kartuTipe',
+        'kartuUkuran',
+        'sertifikatDisahkan',
+        'tanggalPengesahan',
+        'kodeVerifikasi',
+        'nomorSuratDisahkan',
+        'nomorUrutSertifikat',
+        'nilaiTranskip',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.googleEmail is string && data.googleEmail.size() >= 3 && data.googleEmail.size() <= 160 &&
+      data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120 &&
+      data.nimNisn is string && data.nimNisn.size() >= 3 && data.nimNisn.size() <= 40 &&
+      (!('tempatTanggalLahir' in data) || (data.tempatTanggalLahir is string && data.tempatTanggalLahir.size() <= 120)) &&
+      data.jenjang in ['SMK', 'Mahasiswa'] &&
+      data.jenisKegiatan in ['PKL', 'Magang', 'Penelitian'] &&
+      (
+        (data.jenjang == 'SMK' && data.jenisKegiatan == 'PKL') ||
+        (data.jenjang == 'Mahasiswa' && data.jenisKegiatan in ['Magang', 'Penelitian'])
+      ) &&
+      data.instansi is string && data.instansi.size() >= 2 && data.instansi.size() <= 160 &&
+      data.jurusan is string && data.jurusan.size() >= 2 && data.jurusan.size() <= 120 &&
+      isValidDateString(data.tanggalMulai) &&
+      isValidDateString(data.tanggalSelesai) &&
+      data.judulPenelitian is string && data.judulPenelitian.size() <= 300 &&
+      (
+        (data.jenisKegiatan == 'Penelitian' && data.judulPenelitian.size() >= 3) ||
+        (data.jenisKegiatan != 'Penelitian' && data.judulPenelitian.size() == 0)
+      ) &&
+      (!('pembimbing' in data) || (data.pembimbing is string && data.pembimbing.size() <= 120)) &&
+      (!('penempatanBidang' in data) || (data.penempatanBidang is string && data.penempatanBidang.size() <= 120)) &&
+      (!('statusVerifikasi' in data) || data.statusVerifikasi in ['menunggu', 'terverifikasi', 'ditolak']) &&
+      (!('catatanVerifikasi' in data) || (data.catatanVerifikasi is string && data.catatanVerifikasi.size() <= 300)) &&
+      data.kartuNama is string && data.kartuNama.size() >= 1 && data.kartuNama.size() <= 200 &&
+      data.kartuTipe is string && data.kartuTipe.size() >= 3 && data.kartuTipe.size() <= 80 &&
+      data.kartuUkuran is string && data.kartuUkuran.size() >= 1 && data.kartuUkuran.size() <= 30 &&
+      data.sertifikatDisahkan is bool &&
+      (data.tanggalPengesahan == null || isValidDateString(data.tanggalPengesahan)) &&
+      (!('kodeVerifikasi' in data) || data.kodeVerifikasi == null || isValidVerificationCode(data.kodeVerifikasi)) &&
+      (!('nomorSuratDisahkan' in data) || data.nomorSuratDisahkan == null || (data.nomorSuratDisahkan is string && data.nomorSuratDisahkan.size() <= 120)) &&
+      (!('nomorUrutSertifikat' in data) || data.nomorUrutSertifikat == null || (data.nomorUrutSertifikat is int && data.nomorUrutSertifikat >= 1 && data.nomorUrutSertifikat <= 99999)) &&
+      (!('nilaiTranskip' in data) || isValidTranscriptScores(data.nilaiTranskip)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidParticipantForUpdate(data) {
+      return isValidId(data.uid) &&
+        (!('googleEmail' in data) || (data.googleEmail is string && data.googleEmail.size() >= 3 && data.googleEmail.size() <= 160)) &&
+        data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120 &&
+        data.nimNisn is string && data.nimNisn.size() >= 1 && data.nimNisn.size() <= 40 &&
+        (!('tempatTanggalLahir' in data) || data.tempatTanggalLahir == null || (data.tempatTanggalLahir is string && data.tempatTanggalLahir.size() <= 120)) &&
+        data.jenjang in ['SMK', 'Mahasiswa'] &&
+        data.jenisKegiatan in ['PKL', 'Magang', 'Penelitian'] &&
+        (
+          (data.jenjang == 'SMK' && data.jenisKegiatan == 'PKL') ||
+          (data.jenjang == 'Mahasiswa' && data.jenisKegiatan in ['Magang', 'Penelitian'])
+        ) &&
+        data.instansi is string && data.instansi.size() >= 2 && data.instansi.size() <= 160 &&
+        data.jurusan is string && data.jurusan.size() >= 2 && data.jurusan.size() <= 120 &&
+        isValidDateString(data.tanggalMulai) &&
+        isValidDateString(data.tanggalSelesai) &&
+        (!('judulPenelitian' in data) || data.judulPenelitian == null || (data.judulPenelitian is string && data.judulPenelitian.size() <= 300)) &&
+        (!('pembimbing' in data) || data.pembimbing == null || (data.pembimbing is string && data.pembimbing.size() <= 120)) &&
+        (!('penempatanBidang' in data) || data.penempatanBidang == null || (data.penempatanBidang is string && data.penempatanBidang.size() <= 120)) &&
+        (!('statusVerifikasi' in data) || data.statusVerifikasi in ['menunggu', 'terverifikasi', 'ditolak']) &&
+        (!('catatanVerifikasi' in data) || data.catatanVerifikasi == null || (data.catatanVerifikasi is string && data.catatanVerifikasi.size() <= 300)) &&
+        (!('kartuNama' in data) || (data.kartuNama is string && data.kartuNama.size() <= 200)) &&
+        (!('kartuTipe' in data) || (data.kartuTipe is string && data.kartuTipe.size() <= 80)) &&
+        (!('kartuUkuran' in data) || (data.kartuUkuran is string && data.kartuUkuran.size() <= 30) || data.kartuUkuran is number) &&
+        (!('sertifikatDisahkan' in data) || data.sertifikatDisahkan is bool) &&
+        (!('tanggalPengesahan' in data) || data.tanggalPengesahan == null || data.tanggalPengesahan == '' || isValidDateString(data.tanggalPengesahan)) &&
+        (!('kodeVerifikasi' in data) || data.kodeVerifikasi == null || isValidVerificationCode(data.kodeVerifikasi)) &&
+        (!('nomorSuratDisahkan' in data) || data.nomorSuratDisahkan == null || (data.nomorSuratDisahkan is string && data.nomorSuratDisahkan.size() <= 120)) &&
+        (!('nomorUrutSertifikat' in data) || data.nomorUrutSertifikat == null || (data.nomorUrutSertifikat is int && data.nomorUrutSertifikat >= 1 && data.nomorUrutSertifikat <= 99999)) &&
+        (!('nilaiTranskip' in data) || data.nilaiTranskip == null || isValidTranscriptScores(data.nilaiTranskip)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidIdCard(data) {
+      return data.keys().hasAll(['uid', 'name', 'size', 'mimeType', 'dataUrl', 'uploadedAt']) &&
+        data.keys().hasOnly(['uid', 'name', 'size', 'mimeType', 'dataUrl', 'uploadedAt']) &&
+        isValidId(data.uid) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+        data.size is string && data.size.size() >= 1 && data.size.size() <= 30 &&
+        data.mimeType is string && data.mimeType.size() >= 3 && data.mimeType.size() <= 80 &&
+        data.dataUrl is string && data.dataUrl.size() <= 450000 &&
+        data.uploadedAt is timestamp;
+    }
+
+    function isValidAbsensi(data) {
+      return data.keys().hasAll(['uid', 'tanggal', 'jamMasuk', 'jamPulang', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid',
+          'tanggal',
+          'jamMasuk',
+          'jamPulang',
+          'jamMasukDetik',
+          'jamPulangDetik',
+          'fotoMasuk',
+          'fotoPulang',
+          'lokasiMasuk',
+          'lokasiPulang',
+          'latMasuk',
+          'lngMasuk',
+          'jarakMasukMeter',
+          'latPulang',
+          'lngPulang',
+          'jarakPulangMeter',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isValidDateString(data.tanggal) &&
+        isValidTimeString(data.jamMasuk) &&
+        (data.jamPulang == null || isValidTimeString(data.jamPulang)) &&
+        (!('jamMasukDetik' in data) || isValidTimeWithSeconds(data.jamMasukDetik)) &&
+        (!('jamPulangDetik' in data) || data.jamPulangDetik == null || isValidTimeWithSeconds(data.jamPulangDetik)) &&
+        (!('fotoMasuk' in data) || (data.fotoMasuk is string && data.fotoMasuk.size() <= 220000)) &&
+        (!('fotoPulang' in data) || data.fotoPulang == null || (data.fotoPulang is string && data.fotoPulang.size() <= 220000)) &&
+        (!('lokasiMasuk' in data) || (data.lokasiMasuk is string && data.lokasiMasuk.size() >= 2 && data.lokasiMasuk.size() <= 250)) &&
+        (!('lokasiPulang' in data) || data.lokasiPulang == null || (data.lokasiPulang is string && data.lokasiPulang.size() >= 2 && data.lokasiPulang.size() <= 250)) &&
+        (!('latMasuk' in data) || data.latMasuk == null || isValidLat(data.latMasuk)) &&
+        (!('lngMasuk' in data) || data.lngMasuk == null || isValidLng(data.lngMasuk)) &&
+        (!('jarakMasukMeter' in data) || data.jarakMasukMeter == null || isValidDistance(data.jarakMasukMeter)) &&
+        (!('latPulang' in data) || data.latPulang == null || isValidLat(data.latPulang)) &&
+        (!('lngPulang' in data) || data.lngPulang == null || isValidLng(data.lngPulang)) &&
+        (!('jarakPulangMeter' in data) || data.jarakPulangMeter == null || isValidDistance(data.jarakPulangMeter)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidKegiatan(data) {
+      return data.keys().hasAll(['uid', 'tanggal', 'uraian', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'tanggal', 'uraian', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isValidDateString(data.tanggal) &&
+        data.uraian is string && data.uraian.size() >= 3 && data.uraian.size() <= 1000 &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+        data.keys().hasOnly(['uid', 'email', 'nama', 'jabatan', 'verifiedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        (!('nama' in data) || (data.nama is string && data.nama.size() <= 120)) &&
+        (!('jabatan' in data) || (data.jabatan is string && data.jabatan.size() <= 120)) &&
+        (!('verifiedBy' in data) || (data.verifiedBy is string && data.verifiedBy.size() <= 160)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidAdminRequest(data) {
+      return data.keys().hasAll(['uid', 'email', 'nama', 'jabatan', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'nama', 'jabatan', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120 &&
+        data.jabatan is string && data.jabatan.size() >= 2 && data.jabatan.size() <= 120 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCertificateSettings(data) {
+      return data.keys().hasAll(['nomorSurat', 'tanggalPengesahan', 'namaKepalaDinas', 'nipKepalaDinas', 'updatedAt']) &&
+        data.keys().hasOnly(['nomorSurat', 'tanggalPengesahan', 'namaKepalaDinas', 'pangkatKepalaDinas', 'nipKepalaDinas', 'penandatanganRole', 'updatedAt']) &&
+        data.nomorSurat is string && data.nomorSurat.size() >= 3 && data.nomorSurat.size() <= 120 &&
+        isValidDateString(data.tanggalPengesahan) &&
+        data.namaKepalaDinas is string && data.namaKepalaDinas.size() >= 3 && data.namaKepalaDinas.size() <= 120 &&
+        (!('pangkatKepalaDinas' in data) || (data.pangkatKepalaDinas is string && data.pangkatKepalaDinas.size() <= 80)) &&
+        data.nipKepalaDinas is string && data.nipKepalaDinas.size() >= 5 && data.nipKepalaDinas.size() <= 60 &&
+        (!('penandatanganRole' in data) || data.penandatanganRole in ['kadis', 'kasubag', 'sekretaris']) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkConfig(data) {
+      return data.keys().hasAll([
+        'jamMasukMulai',
+        'jamMasukBatas',
+        'jamPulangMulai',
+        'jamPulangBatas',
+        'batasiJamKerja',
+        'geoLat',
+        'geoLng',
+        'geoRadiusMeter',
+        'geoNamaLokasi',
+        'geoAlamatLokasi',
+        'wajibDalamRadius',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'jamMasukMulai',
+        'jamMasukBatas',
+        'jamPulangMulai',
+        'jamPulangBatas',
+        'batasiJamKerja',
+        'geoLat',
+        'geoLng',
+        'geoRadiusMeter',
+        'geoNamaLokasi',
+        'geoAlamatLokasi',
+        'wajibDalamRadius',
+        'updatedAt'
+      ]) &&
+      isValidTimeString(data.jamMasukMulai) &&
+      isValidTimeString(data.jamMasukBatas) &&
+      isValidTimeString(data.jamPulangMulai) &&
+      isValidTimeString(data.jamPulangBatas) &&
+      data.batasiJamKerja is bool &&
+      isValidLat(data.geoLat) &&
+      isValidLng(data.geoLng) &&
+      data.geoRadiusMeter is number && data.geoRadiusMeter >= 25 && data.geoRadiusMeter <= 10000 &&
+      data.geoNamaLokasi is string && data.geoNamaLokasi.size() >= 2 && data.geoNamaLokasi.size() <= 160 &&
+      data.geoAlamatLokasi is string && data.geoAlamatLokasi.size() >= 2 && data.geoAlamatLokasi.size() <= 250 &&
+      data.wajibDalamRadius is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrganizationSettings(data) {
+      return data.keys().hasAll(['tahun', 'units', 'updatedAt']) &&
+        data.keys().hasOnly(['tahun', 'units', 'updatedAt']) &&
+        data.tahun is string && data.tahun.size() >= 4 && data.tahun.size() <= 20 &&
+        data.units is list && data.units.size() >= 1 && data.units.size() <= 12 &&
+        data.units[0] is map &&
+        data.units[0].keys().hasAll(['id', 'title', 'lead', 'nip']) &&
+        data.units[0].id is string && data.units[0].id.size() <= 40 &&
+        data.units[0].title is string && data.units[0].title.size() <= 140 &&
+        data.units[0].lead is string && data.units[0].lead.size() <= 140 &&
+        data.units[0].nip is string && data.units[0].nip.size() <= 80 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVerificationRecord(data) {
+      return data.keys().hasAll([
+        'kodeVerifikasi',
+        'uid',
+        'nomorSurat',
+        'nama',
+        'nimNisn',
+        'jenjang',
+        'jenisKegiatan',
+        'instansi',
+        'jurusan',
+        'tanggalMulai',
+        'tanggalSelesai',
+        'tanggalPengesahan',
+        'predikat',
+        'namaPenandatangan',
+        'nipPenandatangan',
+        'status',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'kodeVerifikasi',
+        'uid',
+        'nomorSurat',
+        'nama',
+        'nimNisn',
+        'jenjang',
+        'jenisKegiatan',
+        'instansi',
+        'jurusan',
+        'penempatanBidang',
+        'judulPenelitian',
+        'tanggalMulai',
+        'tanggalSelesai',
+        'tanggalPengesahan',
+        'predikat',
+        'namaPenandatangan',
+        'pangkatPenandatangan',
+        'nipPenandatangan',
+        'status',
+        'updatedAt'
+      ]) &&
+      isValidVerificationCode(data.kodeVerifikasi) &&
+      isValidId(data.uid) &&
+      data.nomorSurat is string && data.nomorSurat.size() >= 3 && data.nomorSurat.size() <= 120 &&
+      data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120 &&
+      data.nimNisn is string && data.nimNisn.size() >= 3 && data.nimNisn.size() <= 40 &&
+      data.jenjang in ['SMK', 'Mahasiswa'] &&
+      data.jenisKegiatan in ['PKL', 'Magang', 'Penelitian'] &&
+      data.instansi is string && data.instansi.size() >= 2 && data.instansi.size() <= 160 &&
+      data.jurusan is string && data.jurusan.size() >= 2 && data.jurusan.size() <= 120 &&
+      (!('penempatanBidang' in data) || (data.penempatanBidang is string && data.penempatanBidang.size() <= 120)) &&
+      (!('judulPenelitian' in data) || (data.judulPenelitian is string && data.judulPenelitian.size() <= 300)) &&
+      isValidDateString(data.tanggalMulai) &&
+      isValidDateString(data.tanggalSelesai) &&
+      isValidDateString(data.tanggalPengesahan) &&
+      data.predikat is string && data.predikat.size() >= 2 && data.predikat.size() <= 40 &&
+      data.namaPenandatangan is string && data.namaPenandatangan.size() >= 3 && data.namaPenandatangan.size() <= 120 &&
+      (!('pangkatPenandatangan' in data) || (data.pangkatPenandatangan is string && data.pangkatPenandatangan.size() <= 80)) &&
+      data.nipPenandatangan is string && data.nipPenandatangan.size() >= 5 && data.nipPenandatangan.size() <= 60 &&
+      data.status == 'sah' &&
+      data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == userId;
+      allow delete: if isAdmin() &&
+        isValidId(userId) &&
+        userId != request.auth.uid &&
+        existing().email != 'buanaw01@gmail.com';
+    }
+
+    match /adminRequests/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isEmailVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidAdminRequest(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified() &&
+        isValidId(userId) &&
+        isValidAdminRequest(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            userId == request.auth.uid &&
+            existing().status == 'rejected' &&
+            incoming().status == 'pending'
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId) && settingId in ['certificate', 'workConfig', 'organization'];
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        isValidId(settingId) &&
+        incoming().updatedAt == request.time && (
+          (settingId == 'certificate' && isValidCertificateSettings(incoming())) ||
+          (settingId == 'workConfig' && isValidWorkConfig(incoming())) ||
+          (settingId == 'organization' && isValidOrganizationSettings(incoming()))
+        );
+      allow delete: if false;
+    }
+
+    match /verifications/{kodeVerifikasi} {
+      // QR Code verification page is public without login, strictly by exact code (no list/enumeration)
+      allow get: if isValidVerificationCode(kodeVerifikasi);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidVerificationCode(kodeVerifikasi) &&
+        isValidVerificationRecord(incoming()) &&
+        incoming().kodeVerifikasi == kodeVerifikasi &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidVerificationCode(kodeVerifikasi);
+    }
+
+    match /participants/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || existing().uid == request.auth.uid);
+
+      allow create: if isEmailVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidParticipant(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().sertifikatDisahkan == false &&
+        incoming().tanggalPengesahan == null &&
+        (!('statusVerifikasi' in incoming()) || incoming().statusVerifikasi == 'menunggu') &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified() &&
+        isValidId(userId) &&
+        isValidParticipantForUpdate(incoming()) &&
+        incoming().uid == userId &&
+        (!('uid' in existing()) || incoming().uid == existing().uid) &&
+        (!('googleEmail' in existing()) || incoming().googleEmail == existing().googleEmail) &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+        incoming().updatedAt == request.time && (
+          (
+            userId == request.auth.uid &&
+            (!('sertifikatDisahkan' in existing()) || incoming().sertifikatDisahkan == existing().sertifikatDisahkan) &&
+            (!('tanggalPengesahan' in existing()) || incoming().tanggalPengesahan == existing().tanggalPengesahan) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nama',
+              'nimNisn',
+              'tempatTanggalLahir',
+              'jenjang',
+              'jenisKegiatan',
+              'instansi',
+              'jurusan',
+              'tanggalMulai',
+              'tanggalSelesai',
+              'judulPenelitian',
+              'pembimbing',
+              'kartuNama',
+              'kartuTipe',
+              'kartuUkuran',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'pembimbing',
+              'penempatanBidang',
+              'statusVerifikasi',
+              'catatanVerifikasi',
+              'sertifikatDisahkan',
+              'tanggalPengesahan',
+              'kodeVerifikasi',
+              'nomorSuratDisahkan',
+              'nomorUrutSertifikat',
+              'nilaiTranskip',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /private/{privateId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(privateId) &&
+          (userId == request.auth.uid || isAdmin());
+        allow list: if false;
+
+        allow create, update: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(privateId) &&
+          privateId == 'idCard' &&
+          userId == request.auth.uid &&
+          isValidIdCard(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          incoming().uploadedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/participants/$(userId));
+
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(privateId);
+      }
+
+      match /absensi/{absensiId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(absensiId) &&
+          (userId == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (userId == request.auth.uid || isAdmin());
+
+        allow create: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(absensiId) &&
+          userId == request.auth.uid &&
+          isValidAbsensi(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          incoming().tanggal == absensiId &&
+          incoming().jamPulang == null &&
+          (!('jamPulangDetik' in incoming()) || incoming().jamPulangDetik == null) &&
+          (!('fotoPulang' in incoming()) || incoming().fotoPulang == null) &&
+          (!('lokasiPulang' in incoming()) || incoming().lokasiPulang == null) &&
+          (!('latPulang' in incoming()) || incoming().latPulang == null) &&
+          (!('lngPulang' in incoming()) || incoming().lngPulang == null) &&
+          (!('jarakPulangMeter' in incoming()) || incoming().jarakPulangMeter == null) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/participants/$(userId));
+
+        allow update: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(absensiId) &&
+          (userId == request.auth.uid || isAdmin()) &&
+          isValidAbsensi(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().tanggal == existing().tanggal &&
+          incoming().jamMasuk == existing().jamMasuk &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          existing().jamPulang == null &&
+          incoming().jamPulang != null &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'jamPulang',
+            'jamPulangDetik',
+            'fotoPulang',
+            'lokasiPulang',
+            'latPulang',
+            'lngPulang',
+            'jarakPulangMeter',
+            'updatedAt'
+          ]);
+
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(absensiId);
+      }
+
+      match /kegiatan/{kegiatanId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(kegiatanId) &&
+          (userId == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (userId == request.auth.uid || isAdmin());
+
+        allow create: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(kegiatanId) &&
+          userId == request.auth.uid &&
+          isValidKegiatan(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (!('updatedAt' in incoming()) || incoming().updatedAt == request.time) &&
+          exists(/databases/$(database)/documents/participants/$(userId));
+
+        allow update: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(kegiatanId) &&
+          userId == request.auth.uid &&
+          isValidKegiatan(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          ('updatedAt' in incoming()) &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'tanggal',
+            'uraian',
+            'updatedAt'
+          ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(kegiatanId) &&
+          (userId == request.auth.uid || isAdmin());
+      }
+    }
+  }
+}

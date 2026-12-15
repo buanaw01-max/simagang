@@ -1,0 +1,6 @@
+{
+  "name": "SIMAGANG Dishub Banten",
+  "description": "Sistem Informasi Pendataan PKL, Magang, dan Penelitian Dinas Perhubungan Provinsi Banten.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

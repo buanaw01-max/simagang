@@ -1,0 +1,406 @@
+{
+  "entities": {
+    "Participant": {
+      "title": "Participant",
+      "description": "Profil peserta PKL, Magang, atau Penelitian yang terdaftar melalui login Google.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID pemilik profil.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "googleEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email akun Google peserta.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "nama": {
+          "type": "string",
+          "description": "Nama lengkap peserta.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "nimNisn": {
+          "type": "string",
+          "description": "Nomor Induk Mahasiswa atau NISN siswa.",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "tempatTanggalLahir": {
+          "type": "string",
+          "description": "Tempat dan tanggal lahir peserta untuk transkip nilai.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "jenjang": {
+          "type": "string",
+          "enum": ["SMK", "Mahasiswa"],
+          "description": "Jenjang pendidikan peserta."
+        },
+        "jenisKegiatan": {
+          "type": "string",
+          "enum": ["PKL", "Magang", "Penelitian"],
+          "description": "Kategori kegiatan di Dishub Provinsi Banten."
+        },
+        "instansi": {
+          "type": "string",
+          "description": "Nama sekolah atau perguruan tinggi asal.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "jurusan": {
+          "type": "string",
+          "description": "Jurusan atau program studi.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "tanggalMulai": {
+          "type": "string",
+          "description": "Tanggal mulai kegiatan (YYYY-MM-DD).",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "tanggalSelesai": {
+          "type": "string",
+          "description": "Tanggal selesai kegiatan (YYYY-MM-DD).",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "judulPenelitian": {
+          "type": "string",
+          "description": "Judul penelitian (wajib jika kategori Penelitian, string kosong jika selainnya).",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "pembimbing": {
+          "type": "string",
+          "description": "Nama pembimbing lapangan atau instansi peserta.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "penempatanBidang": {
+          "type": "string",
+          "description": "Unit/bidang penempatan peserta di Dishub Provinsi Banten.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "statusVerifikasi": {
+          "type": "string",
+          "enum": ["menunggu", "terverifikasi", "ditolak"],
+          "description": "Status verifikasi berkas KTM/Kartu Pelajar oleh admin."
+        },
+        "catatanVerifikasi": {
+          "type": "string",
+          "description": "Catatan verifikasi atau alasan penolakan oleh admin.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "kartuNama": {
+          "type": "string",
+          "description": "Nama file kartu pengenal mahasiswa/siswa yang diunggah.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kartuTipe": {
+          "type": "string",
+          "description": "MIME type kartu pengenal.",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "kartuUkuran": {
+          "type": "string",
+          "description": "Ukuran file kartu pengenal yang terbaca.",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "sertifikatDisahkan": {
+          "type": "boolean",
+          "description": "Status pengesahan sertifikat dan verifikasi QR oleh Admin Kepegawaian."
+        },
+        "tanggalPengesahan": {
+          "type": "string",
+          "description": "Tanggal pengesahan sertifikat (YYYY-MM-DD) atau null."
+        },
+        "kodeVerifikasi": {
+          "type": "string",
+          "description": "Kode verifikasi QR digital unik dokumen (atau null)."
+        },
+        "nomorSuratDisahkan": {
+          "type": "string",
+          "description": "Nomor surat resmi saat pengesahan (atau null)."
+        },
+        "nomorUrutSertifikat": {
+          "type": "number",
+          "description": "Nomor urut angka sertifikat per peserta (opsional, 1-99999)."
+        },
+        "nilaiTranskip": {
+          "type": "object",
+          "description": "Nilai komponen non-teknis, kompetensi keahlian, dan kehadiran untuk transkip nilai."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan profil."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir."
+        }
+      },
+      "required": [
+        "uid",
+        "googleEmail",
+        "nama",
+        "nimNisn",
+        "jenjang",
+        "jenisKegiatan",
+        "instansi",
+        "jurusan",
+        "tanggalMulai",
+        "tanggalSelesai",
+        "judulPenelitian",
+        "kartuNama",
+        "kartuTipe",
+        "kartuUkuran",
+        "sertifikatDisahkan",
+        "tanggalPengesahan",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentIdCard": {
+      "title": "StudentIdCard",
+      "description": "Dokumen pribadi kartu pengenal mahasiswa (KTM) atau kartu pelajar.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "size": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "dataUrl": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "uploadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "size", "mimeType", "dataUrl", "uploadedAt"]
+    },
+    "Absensi": {
+      "title": "Absensi",
+      "description": "Catatan absensi masuk dan pulang harian peserta beserta foto selfie dan geotag lokasi.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tanggal": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "jamMasuk": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "jamPulang": { "type": "string" },
+        "jamMasukDetik": { "type": "string", "minLength": 8, "maxLength": 8 },
+        "jamPulangDetik": { "type": "string" },
+        "fotoMasuk": { "type": "string", "maxLength": 220000 },
+        "fotoPulang": { "type": "string" },
+        "lokasiMasuk": { "type": "string", "maxLength": 250 },
+        "lokasiPulang": { "type": "string" },
+        "latMasuk": { "type": "number" },
+        "lngMasuk": { "type": "number" },
+        "jarakMasukMeter": { "type": "number" },
+        "latPulang": { "type": "number" },
+        "lngPulang": { "type": "number" },
+        "jarakPulangMeter": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "tanggal", "jamMasuk", "jamPulang", "createdAt", "updatedAt"]
+    },
+    "Kegiatan": {
+      "title": "Kegiatan",
+      "description": "Catatan jurnal kegiatan harian peserta.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tanggal": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "uraian": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "tanggal", "uraian", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar pengguna yang telah diverifikasi memiliki hak akses Admin Kepegawaian Dishub.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "nama": { "type": "string", "maxLength": 120 },
+        "jabatan": { "type": "string", "maxLength": 120 },
+        "verifiedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "AdminRequest": {
+      "title": "AdminRequest",
+      "description": "Permintaan akses admin baru yang diajukan setelah login Google untuk diverifikasi Admin Utama.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jabatan": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "nama", "jabatan", "status", "createdAt", "updatedAt"]
+    },
+    "CertificateSettings": {
+      "title": "CertificateSettings",
+      "description": "Pengaturan template sertifikat resmi Dishub Provinsi Banten.",
+      "type": "object",
+      "properties": {
+        "nomorSurat": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "tanggalPengesahan": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "namaKepalaDinas": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "pangkatKepalaDinas": { "type": "string", "maxLength": 80 },
+        "nipKepalaDinas": { "type": "string", "minLength": 5, "maxLength": 60 },
+        "penandatanganRole": { "type": "string", "enum": ["kadis", "kasubag", "sekretaris"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomorSurat", "tanggalPengesahan", "namaKepalaDinas", "nipKepalaDinas", "updatedAt"]
+    },
+    "WorkConfigSettings": {
+      "title": "WorkConfigSettings",
+      "description": "Pengaturan jam kerja harian dan titik geotag absensi Dishub Banten.",
+      "type": "object",
+      "properties": {
+        "jamMasukMulai": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "jamMasukBatas": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "jamPulangMulai": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "jamPulangBatas": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "batasiJamKerja": { "type": "boolean" },
+        "geoLat": { "type": "number" },
+        "geoLng": { "type": "number" },
+        "geoRadiusMeter": { "type": "number" },
+        "geoNamaLokasi": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "geoAlamatLokasi": { "type": "string", "minLength": 2, "maxLength": 250 },
+        "wajibDalamRadius": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "jamMasukMulai",
+        "jamMasukBatas",
+        "jamPulangMulai",
+        "jamPulangBatas",
+        "batasiJamKerja",
+        "geoLat",
+        "geoLng",
+        "geoRadiusMeter",
+        "geoNamaLokasi",
+        "geoAlamatLokasi",
+        "wajibDalamRadius",
+        "updatedAt"
+      ]
+    },
+    "OrganizationSettings": {
+      "title": "OrganizationSettings",
+      "description": "Data struktur organisasi Dinas Perhubungan Provinsi Banten yang dapat diubah Admin.",
+      "type": "object",
+      "properties": {
+        "tahun": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "units": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tahun", "units", "updatedAt"]
+    },
+    "CertificateVerification": {
+      "title": "CertificateVerification",
+      "description": "Catatan keaslian sertifikat atau surat keterangan penelitian untuk pemindaian QR Code publik.",
+      "type": "object",
+      "properties": {
+        "kodeVerifikasi": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nomorSurat": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "nama": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nimNisn": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "jenjang": { "type": "string", "enum": ["SMK", "Mahasiswa"] },
+        "jenisKegiatan": { "type": "string", "enum": ["PKL", "Magang", "Penelitian"] },
+        "instansi": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "jurusan": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "penempatanBidang": { "type": "string", "maxLength": 120 },
+        "judulPenelitian": { "type": "string", "maxLength": 300 },
+        "tanggalMulai": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "tanggalSelesai": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "tanggalPengesahan": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "predikat": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "namaPenandatangan": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "pangkatPenandatangan": { "type": "string", "maxLength": 80 },
+        "nipPenandatangan": { "type": "string", "minLength": 5, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["sah"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "kodeVerifikasi",
+        "uid",
+        "nomorSurat",
+        "nama",
+        "nimNisn",
+        "jenjang",
+        "jenisKegiatan",
+        "instansi",
+        "jurusan",
+        "tanggalMulai",
+        "tanggalSelesai",
+        "tanggalPengesahan",
+        "predikat",
+        "namaPenandatangan",
+        "nipPenandatangan",
+        "status",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/participants/{userId}": {
+      "schema": { "$ref": "#/entities/Participant" },
+      "description": "Profil peserta PKL, Magang, dan Penelitian."
+    },
+    "/participants/{userId}/private/{privateId}": {
+      "schema": { "$ref": "#/entities/StudentIdCard" },
+      "description": "Data privat kartu identitas mahasiswa/siswa."
+    },
+    "/participants/{userId}/absensi/{absensiId}": {
+      "schema": { "$ref": "#/entities/Absensi" },
+      "description": "Riwayat absen masuk dan pulang harian peserta."
+    },
+    "/participants/{userId}/kegiatan/{kegiatanId}": {
+      "schema": { "$ref": "#/entities/Kegiatan" },
+      "description": "Catatan kegiatan harian peserta."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar admin kepegawaian Dishub Banten yang terverifikasi."
+    },
+    "/adminRequests/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRequest" },
+      "description": "Permintaan akses admin baru yang menunggu verifikasi."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CertificateSettings" },
+      "description": "Pengaturan global aplikasi (certificate, workConfig, organization)."
+    },
+    "/verifications/{kodeVerifikasi}": {
+      "schema": { "$ref": "#/entities/CertificateVerification" },
+      "description": "Data verifikasi QR Code sertifikat resmi (baca publik berdasarkan kode tepat tanpa enumeration)."
+    }
+  }
+}

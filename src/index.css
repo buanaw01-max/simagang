@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --color-dishub-navy: #0C2148;
+  --color-dishub-blue: #1E3A6E;
+  --color-dishub-ink: #0F172A;
+  --color-dishub-body: #475569;
+  --color-dishub-sky: #2B547E;
+  --color-dishub-gold: #F59E0B;
+  --color-dishub-gold-dark: #D97706;
+  --color-dishub-gold-light: #FEF3C7;
+
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: #475569;
+    background-color: #F8FAFC;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    color: #0C2148;
+  }
+}
+
+.font-blackletter {
+  font-family: 'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif;
+}
+
+.font-bookman {
+  font-family: 'Bookman Old Style', 'URW Bookman', 'EB Garamond', 'Source Serif 4', Georgia, serif;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0px, env(safe-area-inset-top));
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn {
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

@@ -1,0 +1,2042 @@
+Karena saya tidak memiliki akses langsung ke terminal atau sistem file Anda untuk menjalankan perintah `npm run build`, saya telah mengemas seluruh aplikasi **SIMAGANG Dishub Banten** menjadi **1 file Web App mandiri (`simagang-dishub-banten.html`)** yang sudah ter-bundle dan bisa langsung dibuka di browser tanpa perlu instalasi Node.js atau proses build apa pun.
+
+---
+
+### Opsi 1: Langsung Jalankan Sebagai Web App (1 File Siap Pakai)
+
+Simpan kode di bawah ini sebagai **`simagang-dishub-banten.html`**, lalu klik dua kali untuk membukanya di Chrome / Edge / Firefox:
+
+```html
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIMAGANG - Dinas Perhubungan Provinsi Banten</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              dishub: {
+                navy: '#0B2447',
+                blue: '#19376D',
+                sky: '#2B547E',
+                gold: '#F59E0B',
+                goldLight: '#FEF3C7',
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              serif: ['"Times New Roman"', 'Times', 'serif'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- React 18 & Babel Standalone -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fadeIn {
+        animation: fadeIn 0.25s ease-out;
+      }
+      @media print {
+        @page {
+          size: A4 portrait;
+          margin: 12mm;
+        }
+        body {
+          background: #ffffff !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+
+      // =========================================================
+      // 1. ICON COMPONENTS (Lucide SVG Paths - Zero Dependency)
+      // =========================================================
+      const SvgIcon = ({ children, className = 'w-5 h-5' }) => (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+        >
+          {children}
+        </svg>
+      );
+
+      const Building2 = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+          <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+          <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+          <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+        </SvgIcon>
+      );
+      const ClipboardEdit = ({ className }) => (
+        <SvgIcon className={className}>
+          <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+          <path d="M10.42 12.61a2.1 2.1 0 1 1 2.97 2.97L7.95 21 4 22l.99-3.95 5.43-5.44Z" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5.5" />
+          <path d="M4 13.5V6a2 2 0 0 1 2-2h2" />
+        </SvgIcon>
+      );
+      const ShieldCheck = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+          <path d="m9 12 2 2 4-4" />
+        </SvgIcon>
+      );
+      const UserCheck = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <polyline points="16 11 18 13 22 9" />
+        </SvgIcon>
+      );
+      const RotateCcw = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </SvgIcon>
+      );
+      const Printer = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+          <rect width="12" height="8" x="6" y="14" rx="1" />
+        </SvgIcon>
+      );
+      const X = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+        </SvgIcon>
+      );
+      const CheckCircle2 = ({ className }) => (
+        <SvgIcon className={className}>
+          <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
+        </SvgIcon>
+      );
+      const Send = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />
+        </SvgIcon>
+      );
+      const Search = ({ className }) => (
+        <SvgIcon className={className}>
+          <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+        </SvgIcon>
+      );
+      const Upload = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" x2="12" y1="3" y2="15" />
+        </SvgIcon>
+      );
+      const Lock = ({ className }) => (
+        <SvgIcon className={className}>
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </SvgIcon>
+      );
+      const Clock = ({ className }) => (
+        <SvgIcon className={className}>
+          <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+        </SvgIcon>
+      );
+      const XCircle = ({ className }) => (
+        <SvgIcon className={className}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="m15 9-6 6" /><path d="m9 9 6 6" />
+        </SvgIcon>
+      );
+      const FileText = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+          <path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />
+        </SvgIcon>
+      );
+      const Info = ({ className }) => (
+        <SvgIcon className={className}>
+          <circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+        </SvgIcon>
+      );
+      const AlertCircle = ({ className }) => (
+        <SvgIcon className={className}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" x2="12" y1="8" y2="12" />
+          <line x1="12" x2="12.01" y1="16" y2="16" />
+        </SvgIcon>
+      );
+      const Users = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </SvgIcon>
+      );
+      const Download = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" x2="12" y1="15" y2="3" />
+        </SvgIcon>
+      );
+      const Filter = ({ className }) => (
+        <SvgIcon className={className}>
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+        </SvgIcon>
+      );
+      const Award = ({ className }) => (
+        <SvgIcon className={className}>
+          <circle cx="12" cy="8" r="6" />
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+        </SvgIcon>
+      );
+      const Briefcase = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+          <rect width="20" height="14" x="2" y="6" rx="2" />
+        </SvgIcon>
+      );
+      const GraduationCap = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+          <path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+        </SvgIcon>
+      );
+      const BookOpen = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </SvgIcon>
+      );
+      const MapPin = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </SvgIcon>
+      );
+      const ClipboardList = ({ className }) => (
+        <SvgIcon className={className}>
+          <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" />
+        </SvgIcon>
+      );
+      const Plus = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M5 12h14" /><path d="M12 5v14" />
+        </SvgIcon>
+      );
+      const Navigation = ({ className }) => (
+        <SvgIcon className={className}>
+          <polygon points="3 11 22 2 13 21 11 13 3 11" />
+        </SvgIcon>
+      );
+      const MessageSquare = ({ className }) => (
+        <SvgIcon className={className}>
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </SvgIcon>
+      );
+
+      // =========================================================
+      // 2. MOCK DATA & HELPERS
+      // =========================================================
+      const BIDANG_LIST = [
+        { id: 'lalin', nama: 'Bidang Lalu Lintas', kuota: 10 },
+        { id: 'angkutan', nama: 'Bidang Angkutan Jalan', kuota: 8 },
+        { id: 'pelayaran', nama: 'Bidang Pelayaran', kuota: 6 },
+        { id: 'sekretariat', nama: 'Sekretariat', kuota: 8 },
+      ];
+
+      const STORAGE_KEY = 'simagang_dishub_banten_v1';
+
+      const INITIAL_PARTICIPANTS = [
+        {
+          id: 'REG-2026-001',
+          nama: 'Muhammad Rizky Pratama',
+          nimNisn: '0084512390',
+          jenjang: 'SMK',
+          jenisKegiatan: 'PKL',
+          instansi: 'SMKN 1 Kota Serang',
+          jurusan: 'Teknik Komputer dan Jaringan',
+          tanggalMulai: '2026-09-01',
+          tanggalSelesai: '2026-12-18',
+          suratPengantar: { name: 'Surat_Pengantar_PKL_SMKN1Serang.pdf', size: '412 KB' },
+          judulPenelitian: '',
+          proposalPenelitian: null,
+          status: 'Diterima',
+          bidangPenempatan: 'Bidang Lalu Lintas',
+          pembimbingLapangan: 'Hendra Wijaya, S.T., M.T.',
+          alasanPenolakan: null,
+          tanggalDaftar: '2026-08-14',
+          presensi: [
+            {
+              id: 'PR-101',
+              tanggal: '2026-12-11',
+              waktuMasuk: '07:48',
+              waktuPulang: '16:05',
+              lokasi: 'Kantor Dishub Provinsi Banten - KP3B Curug, Serang (Terverifikasi 32m)',
+              status: 'Hadir',
+            },
+            {
+              id: 'PR-102',
+              tanggal: '2026-12-14',
+              waktuMasuk: '07:52',
+              waktuPulang: '16:10',
+              lokasi: 'Kantor Dishub Provinsi Banten - KP3B Curug, Serang (Terverifikasi 28m)',
+              status: 'Hadir',
+            },
+          ],
+          logbook: [
+            {
+              id: 'LB-101',
+              tanggal: '2026-12-11',
+              kegiatan: 'Membantu konfigurasi jaringan CCTV ATCS simpang Palima dan monitoring layar ruang kendali lalu lintas.',
+              hasil: 'Koneksi 4 kamera terpantau stabil dan dokumentasi IP tercatat.',
+            },
+            {
+              id: 'LB-102',
+              tanggal: '2026-12-14',
+              kegiatan: 'Input data inventarisasi rambu lalu lintas ruas jalan Provinsi wilayah Kabupaten Serang.',
+              hasil: 'Rekapitulasi 45 titik rambu selesai diverifikasi pembimbing.',
+            },
+          ],
+          logPenelitian: [],
+          nilai: { disiplin: 92, teknis: 90, kerjasama: 94, etika: 95 },
+        },
+        {
+          id: 'REG-2026-002',
+          nama: 'Siti Nurhaliza Putri',
+          nimNisn: '3331230045',
+          jenjang: 'Mahasiswa',
+          jenisKegiatan: 'Magang',
+          instansi: 'Universitas Sultan Ageng Tirtayasa (Untirta)',
+          jurusan: 'Teknik Sipil',
+          tanggalMulai: '2026-10-01',
+          tanggalSelesai: '2026-12-30',
+          suratPengantar: { name: 'Surat_Pengantar_Magang_Untirta_Siti.pdf', size: '530 KB' },
+          judulPenelitian: '',
+          proposalPenelitian: null,
+          status: 'Diterima',
+          bidangPenempatan: 'Bidang Angkutan Jalan',
+          pembimbingLapangan: 'Ir. Dewi Kartika Sari, M.Si.',
+          alasanPenolakan: null,
+          tanggalDaftar: '2026-09-10',
+          presensi: [
+            {
+              id: 'PR-201',
+              tanggal: '2026-12-14',
+              waktuMasuk: '07:55',
+              waktuPulang: '16:15',
+              lokasi: 'Kantor Dishub Provinsi Banten - KP3B Curug, Serang (Terverifikasi 41m)',
+              status: 'Hadir',
+            },
+          ],
+          logbook: [
+            {
+              id: 'LB-201',
+              tanggal: '2026-12-14',
+              kegiatan: 'Analisis data volume penumpang angkutan AKDP Terminal Pakupatan dan penyusunan grafik beban trayek.',
+              hasil: 'Laporan mingguan trayek Serang–Merak dan Serang–Labuan tersusun.',
+            },
+          ],
+          logPenelitian: [],
+          nilai: { disiplin: 95, teknis: 93, kerjasama: 91, etika: 96 },
+        },
+        {
+          id: 'REG-2026-003',
+          nama: 'Ahmad Fauzan Hakim',
+          nimNisn: '221140089',
+          jenjang: 'Mahasiswa',
+          jenisKegiatan: 'Penelitian',
+          instansi: 'UIN Sultan Maulana Hasanuddin Banten',
+          jurusan: 'Hukum Tata Negara',
+          tanggalMulai: '2026-11-10',
+          tanggalSelesai: '2026-12-28',
+          suratPengantar: { name: 'Surat_Izin_Riset_UIN_SMH_Banten.pdf', size: '380 KB' },
+          judulPenelitian: 'Efektivitas Pengawasan Angkutan Barang Over Dimension Over Loading (ODOL) di Provinsi Banten Berdasarkan Peraturan Perhubungan',
+          proposalPenelitian: { name: 'Proposal_Skripsi_ODOL_AhmadFauzan.pdf', size: '1.4 MB' },
+          status: 'Diterima',
+          bidangPenempatan: 'Bidang Angkutan Jalan',
+          pembimbingLapangan: 'Drs. Agus Supriatna, M.H.',
+          alasanPenolakan: null,
+          tanggalDaftar: '2026-11-01',
+          presensi: [],
+          logbook: [],
+          logPenelitian: [
+            {
+              id: 'LP-301',
+              tanggal: '2026-11-18',
+              narasumber: 'Drs. Agus Supriatna, M.H. (Kasi Pengawasan Angkutan)',
+              bidangDitemui: 'Bidang Angkutan Jalan',
+              metode: 'Wawancara & Pengambilan Data Sekunder',
+              ringkasan: 'Memperoleh data rekap penindakan pelanggaran ODOL tahun 2025-2026 serta SOP operasi gabungan di ruas Bojonegara-Cilegon.',
+            },
+            {
+              id: 'LP-302',
+              tanggal: '2026-12-03',
+              narasumber: 'Rina Marlina, S.H. (Analis Kebijakan)',
+              bidangDitemui: 'Bidang Angkutan Jalan',
+              metode: 'Wawancara Mendalam',
+              ringkasan: 'Diskusi mengenai kendala koordinasi pengawasan jembatan timbang dan sosialisasi regulasi kepada asosiasi pengusaha truk.',
+            },
+          ],
+          nilai: null,
+        },
+        {
+          id: 'REG-2026-004',
+          nama: 'Nadia Kusuma Wardani',
+          nimNisn: '0091128471',
+          jenjang: 'SMK',
+          jenisKegiatan: 'PKL',
+          instansi: 'SMKN 2 Kota Serang',
+          jurusan: 'Otomatisasi dan Tata Kelola Perkantoran',
+          tanggalMulai: '2026-10-05',
+          tanggalSelesai: '2026-12-20',
+          suratPengantar: { name: 'Surat_PKL_SMKN2_Serang.pdf', size: '390 KB' },
+          judulPenelitian: '',
+          proposalPenelitian: null,
+          status: 'Diterima',
+          bidangPenempatan: 'Sekretariat',
+          pembimbingLapangan: 'Hj. Yuniarti Rahmawati, S.Sos.',
+          alasanPenolakan: null,
+          tanggalDaftar: '2026-09-20',
+          presensi: [],
+          logbook: [],
+          logPenelitian: [],
+          nilai: { disiplin: 90, teknis: 88, kerjasama: 92, etika: 94 },
+        },
+        {
+          id: 'REG-2026-005',
+          nama: 'Bagas Aditya Permana',
+          nimNisn: '0087721904',
+          jenjang: 'SMK',
+          jenisKegiatan: 'PKL',
+          instansi: 'SMKN 1 Kota Cilegon',
+          jurusan: 'Teknik Elektronika Industri',
+          tanggalMulai: '2027-01-05',
+          tanggalSelesai: '2027-03-31',
+          suratPengantar: { name: 'Pengantar_PKL_SMKN1_Cilegon.pdf', size: '445 KB' },
+          judulPenelitian: '',
+          proposalPenelitian: null,
+          status: 'Menunggu Verifikasi',
+          bidangPenempatan: null,
+          pembimbingLapangan: null,
+          alasanPenolakan: null,
+          tanggalDaftar: '2026-12-12',
+          presensi: [],
+          logbook: [],
+          logPenelitian: [],
+          nilai: null,
+        },
+        {
+          id: 'REG-2026-006',
+          nama: 'Dinda Ayu Lestari',
+          nimNisn: '2201014512',
+          jenjang: 'Mahasiswa',
+          jenisKegiatan: 'Penelitian',
+          instansi: 'Universitas Serang Raya (UNSERA)',
+          jurusan: 'Manajemen Transportasi',
+          tanggalMulai: '2027-01-10',
+          tanggalSelesai: '2027-02-20',
+          suratPengantar: { name: 'Surat_Pengantar_UNSERA_Dinda.pdf', size: '355 KB' },
+          judulPenelitian: 'Analisis Kesiapan Dermaga Penyeberangan Merak–Bakauheni dalam Menghadapi Lonjakan Arus Penumpang Masa Libur Nasional',
+          proposalPenelitian: { name: 'Proposal_Penelitian_Pelayaran_Dinda.pdf', size: '1.8 MB' },
+          status: 'Menunggu Verifikasi',
+          bidangPenempatan: null,
+          pembimbingLapangan: null,
+          alasanPenolakan: null,
+          tanggalDaftar: '2026-12-14',
+          presensi: [],
+          logbook: [],
+          logPenelitian: [],
+          nilai: null,
+        },
+        {
+          id: 'REG-2026-007',
+          nama: 'Rendi Setiawan',
+          nimNisn: '230445198',
+          jenjang: 'Mahasiswa',
+          jenisKegiatan: 'Magang',
+          instansi: 'Politeknik PGRI Banten',
+          jurusan: 'Teknik Mesin',
+          tanggalMulai: '2026-11-01',
+          tanggalSelesai: '2026-12-30',
+          suratPengantar: { name: 'Surat_Magang_Poltek_Rendi.pdf', size: '290 KB' },
+          judulPenelitian: '',
+          proposalPenelitian: null,
+          status: 'Ditolak',
+          bidangPenempatan: null,
+          pembimbingLapangan: null,
+          alasanPenolakan: 'Kuota periode November–Desember pada bidang terkait telah penuh. Silakan mengajukan kembali untuk periode Januari 2027.',
+          tanggalDaftar: '2026-10-25',
+          presensi: [],
+          logbook: [],
+          logPenelitian: [],
+          nilai: null,
+        },
+      ];
+
+      const formatTanggalIndo = (dateStr) => {
+        if (!dateStr) return '-';
+        const months = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        const [y, m, d] = parts;
+        return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
+      };
+
+      const getPredikat = (nilai) => {
+        if (nilai >= 90) return { huruf: 'A', ket: 'Sangat Baik' };
+        if (nilai >= 80) return { huruf: 'B', ket: 'Baik' };
+        if (nilai >= 70) return { huruf: 'C', ket: 'Cukup' };
+        return { huruf: 'D', ket: 'Kurang' };
+      };
+
+      // =========================================================
+      // 3. NAVBAR & ROLE SWITCHER
+      // =========================================================
+      const ROLES = [
+        { id: 'public', label: 'Portal Pendaftaran Publik', shortLabel: 'Pendaftaran', icon: ClipboardEdit },
+        { id: 'admin', label: 'Admin Kepegawaian', shortLabel: 'Admin Dishub', icon: ShieldCheck },
+        { id: 'participant', label: 'Portal Peserta Aktif', shortLabel: 'Peserta Aktif', icon: UserCheck },
+      ];
+
+      function Navbar({ activeRole, setActiveRole, pendingCount, onResetDemo }) {
+        return (
+          <header className="sticky top-0 z-40 bg-dishub-navy text-white shadow-lg border-b-4 border-dishub-gold">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-dishub-gold text-dishub-navy flex items-center justify-center shadow-md shrink-0">
+                      <Building2 className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold tracking-wide text-lg leading-none">SIMAGANG</span>
+                        <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full bg-dishub-gold/20 text-amber-300 border border-amber-400/30">
+                          Provinsi Banten
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 mt-1">
+                        Dinas Perhubungan Provinsi Banten • Sistem Pendataan PKL, Magang &amp; Penelitian
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={onResetDemo}
+                    className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 text-slate-200 transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Reset
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <nav className="flex items-center bg-slate-900/60 p-1 rounded-xl border border-white/10 overflow-x-auto">
+                    {ROLES.map((role) => {
+                      const Icon = role.icon;
+                      const isActive = activeRole === role.id;
+                      return (
+                        <button
+                          key={role.id}
+                          onClick={() => setActiveRole(role.id)}
+                          className={`relative flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
+                            isActive
+                              ? 'bg-dishub-gold text-dishub-navy shadow font-semibold'
+                              : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span className="hidden sm:inline">{role.label}</span>
+                          <span className="sm:hidden">{role.shortLabel}</span>
+                          {role.id === 'admin' && pendingCount > 0 && (
+                            <span
+                              className={`ml-0.5 px-1.5 rounded-full text-[11px] font-bold ${
+                                isActive ? 'bg-dishub-navy text-dishub-gold' : 'bg-red-500 text-white'
+                              }`}
+                            >
+                              {pendingCount}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
+
+                  <button
+                    onClick={onResetDemo}
+                    title="Reset Data Demo ke Kondisi Awal"
+                    className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Reset Demo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+        );
+      }
+
+      // =========================================================
+      // 4. PRINT DOCUMENTS & PREVIEW MODAL
+      // =========================================================
+      function KopSuratDishub() {
+        return (
+          <div className="border-b-[3px] border-double border-slate-900 pb-3 mb-6">
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 100 100" className="w-16 h-16">
+                  <polygon points="50,5 90,25 90,65 50,95 10,65 10,25" fill="#0B2447" stroke="#F59E0B" strokeWidth="4" />
+                  <circle cx="50" cy="48" r="22" fill="none" stroke="#F59E0B" strokeWidth="3" />
+                  <path d="M50 22 L54 44 L76 48 L54 52 L50 74 L46 52 L24 48 L46 44 Z" fill="#F59E0B" />
+                  <circle cx="50" cy="48" r="5" fill="#0B2447" />
+                </svg>
+              </div>
+              <div className="flex-1 text-center font-serif">
+                <p className="text-sm font-bold tracking-wider uppercase text-slate-900">Pemerintah Provinsi Banten</p>
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-wide uppercase text-slate-900">Dinas Perhubungan</h1>
+                <p className="text-xs text-slate-700 mt-0.5">
+                  Kawasan Pusat Pemerintahan Provinsi Banten (KP3B), Jl. Syekh Nawawi Al-Bantani,
+                </p>
+                <p className="text-xs text-slate-700">
+                  Palima, Kec. Curug, Kota Serang, Banten 42171 • Email: dishub@bantenprov.go.id
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function BuktiPenerimaanDoc({ participant }) {
+        return (
+          <div className="font-serif text-slate-900 leading-relaxed">
+            <KopSuratDishub />
+            <div className="text-center mb-6">
+              <h2 className="text-base font-bold uppercase underline tracking-wide">
+                Tanda Bukti Penerimaan {participant.jenisKegiatan}
+              </h2>
+              <p className="text-xs mt-1">Nomor Registrasi: <span className="font-semibold">{participant.id}</span></p>
+            </div>
+
+            <p className="text-sm mb-4 text-justify">
+              Berdasarkan hasil verifikasi administrasi dan kesesuaian kuota bidang pada{' '}
+              <strong>Dinas Perhubungan Provinsi Banten</strong>, dengan ini menerangkan bahwa calon peserta
+              di bawah ini dinyatakan <strong>DITERIMA</strong> untuk melaksanakan kegiatan:
+            </p>
+
+            <table className="w-full text-sm mb-5 border-collapse">
+              <tbody>
+                <tr className="border-b border-slate-200"><td className="py-1.5 w-48 font-semibold">Nama Lengkap</td><td className="py-1.5 w-4">:</td><td className="py-1.5 font-bold">{participant.nama}</td></tr>
+                <tr className="border-b border-slate-200"><td className="py-1.5 font-semibold">NIM / NISN</td><td className="py-1.5">:</td><td className="py-1.5">{participant.nimNisn}</td></tr>
+                <tr className="border-b border-slate-200"><td className="py-1.5 font-semibold">Jenjang / Kegiatan</td><td className="py-1.5">:</td><td className="py-1.5">{participant.jenjang} — {participant.jenisKegiatan}</td></tr>
+                <tr className="border-b border-slate-200"><td className="py-1.5 font-semibold">Asal Sekolah / Kampus</td><td className="py-1.5">:</td><td className="py-1.5">{participant.instansi}</td></tr>
+                <tr className="border-b border-slate-200"><td className="py-1.5 font-semibold">Program Studi / Jurusan</td><td className="py-1.5">:</td><td className="py-1.5">{participant.jurusan}</td></tr>
+                {participant.jenisKegiatan === 'Penelitian' && (
+                  <tr className="border-b border-slate-200"><td className="py-1.5 font-semibold align-top">Judul Penelitian</td><td className="py-1.5 align-top">:</td><td className="py-1.5 italic">"{participant.judulPenelitian}"</td></tr>
+                )}
+                <tr className="border-b border-slate-200"><td className="py-1.5 font-semibold">Periode Pelaksanaan</td><td className="py-1.5">:</td><td className="py-1.5">{formatTanggalIndo(participant.tanggalMulai)} s.d. {formatTanggalIndo(participant.tanggalSelesai)}</td></tr>
+                <tr className="border-b border-slate-200 bg-amber-50/60"><td className="py-2 font-semibold">Bidang Penempatan</td><td className="py-2">:</td><td className="py-2 font-bold text-dishub-navy">{participant.bidangPenempatan}</td></tr>
+                <tr className="border-b border-slate-200 bg-amber-50/60"><td className="py-2 font-semibold">Pembimbing Lapangan</td><td className="py-2">:</td><td className="py-2 font-bold text-dishub-navy">{participant.pembimbingLapangan}</td></tr>
+              </tbody>
+            </table>
+
+            <div className="border border-slate-300 rounded p-3 bg-slate-50 text-xs mb-6">
+              <p className="font-bold mb-1">Catatan Lapor Diri:</p>
+              <ul className="list-disc pl-4 space-y-0.5">
+                <li>Harap membawa dokumen cetak ini pada hari pertama masuk ke Bagian Umum &amp; Kepegawaian.</li>
+                <li>Mengenakan pakaian rapi/seragam almamater dan tanda pengenal sekolah/kampus.</li>
+                <li>Wajib mematuhi tata tertib dan jam kerja di lingkungan Pemerintah Provinsi Banten.</li>
+              </ul>
+            </div>
+
+            <div className="flex justify-end mt-8">
+              <div className="text-center text-sm w-64">
+                <p>Serang, {formatTanggalIndo(new Date().toISOString().split('T')[0])}</p>
+                <p className="font-semibold mt-1">a.n. Kepala Dinas Perhubungan</p>
+                <p className="text-xs">Kasubbag Umum dan Kepegawaian</p>
+                <div className="my-4 inline-flex items-center gap-1 text-[11px] text-emerald-700 border border-emerald-300 bg-emerald-50 px-2.5 py-1 rounded">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Terverifikasi Elektronik SIMAGANG
+                </div>
+                <p className="font-bold underline mt-1">H. Ahmad Rifai, S.Sos., M.Si.</p>
+                <p className="text-xs">NIP. 19780412 200501 1 008</p>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function SertifikatPklMagangDoc({ participant }) {
+        const nilai = participant.nilai || { disiplin: 90, teknis: 88, kerjasama: 90, etika: 92 };
+        const aspek = [
+          { no: 1, nama: 'Kedisiplinan & Kehadiran', skor: nilai.disiplin },
+          { no: 2, nama: 'Kemampuan Teknis & Penguasaan Tugas', skor: nilai.teknis },
+          { no: 3, nama: 'Kerja Sama Tim & Komunikasi', skor: nilai.kerjasama },
+          { no: 4, nama: 'Etika, Inisiatif & Tanggung Jawab', skor: nilai.etika },
+        ];
+        const rataRata = ((nilai.disiplin + nilai.teknis + nilai.kerjasama + nilai.etika) / 4).toFixed(1);
+        const predikatTotal = getPredikat(Number(rataRata));
+
+        return (
+          <div className="font-serif text-slate-900">
+            <div className="border-[6px] border-double border-dishub-navy p-6">
+              <div className="border border-dishub-gold p-4">
+                <KopSuratDishub />
+                <div className="text-center my-5">
+                  <h2 className="text-2xl font-extrabold tracking-widest uppercase text-dishub-navy">SERTIFIKAT</h2>
+                  <p className="text-xs uppercase tracking-wider text-slate-600 mt-1">
+                    Nomor: 800/{participant.id.replace('REG-', '')}/Dishub-Btn/XII/2026
+                  </p>
+                </div>
+                <p className="text-center text-sm mb-3">
+                  Kepala Dinas Perhubungan Provinsi Banten dengan ini menerangkan bahwa:
+                </p>
+                <div className="text-center my-4 py-3 bg-slate-50 border-y border-slate-300">
+                  <p className="text-xl font-bold uppercase text-dishub-navy">{participant.nama}</p>
+                  <p className="text-sm text-slate-700 mt-0.5">NIM / NISN: {participant.nimNisn} • {participant.jurusan}</p>
+                  <p className="text-sm font-semibold text-slate-800">{participant.instansi}</p>
+                </div>
+                <p className="text-sm text-center leading-relaxed max-w-xl mx-auto my-4">
+                  Telah melaksanakan dan menyelesaikan kegiatan{' '}
+                  <strong>{participant.jenisKegiatan === 'PKL' ? 'Praktik Kerja Lapangan (PKL)' : 'Magang Mahasiswa'}</strong>{' '}
+                  di lingkungan <strong>Dinas Perhubungan Provinsi Banten</strong> pada penempatan{' '}
+                  <strong>{participant.bidangPenempatan}</strong> terhitung mulai tanggal{' '}
+                  <strong>{formatTanggalIndo(participant.tanggalMulai)}</strong> sampai dengan{' '}
+                  <strong>{formatTanggalIndo(participant.tanggalSelesai)}</strong> dengan predikat{' '}
+                  <strong>"{predikatTotal.ket}"</strong>.
+                </p>
+                <div className="flex justify-between items-end mt-10 px-4">
+                  <div className="text-center text-xs">
+                    <p className="font-semibold">Pembimbing Lapangan,</p>
+                    <div className="h-14" />
+                    <p className="font-bold underline">{participant.pembimbingLapangan}</p>
+                    <p>{participant.bidangPenempatan}</p>
+                  </div>
+                  <div className="text-center text-xs">
+                    <p>Ditetapkan di Serang, {formatTanggalIndo(participant.tanggalSelesai)}</p>
+                    <p className="font-semibold mt-0.5">Kepala Dinas Perhubungan Provinsi Banten</p>
+                    <div className="h-12" />
+                    <p className="font-bold underline">Tri Nurtopo, S.T., M.T.</p>
+                    <p>Pembina Utama Muda • NIP. 19710815 199803 1 006</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 border border-slate-400 p-6">
+              <div className="text-center mb-4">
+                <h3 className="text-base font-bold uppercase underline">Daftar Nilai Evaluasi {participant.jenisKegiatan}</h3>
+                <p className="text-xs text-slate-600">Nama: {participant.nama} ({participant.nimNisn}) — {participant.bidangPenempatan}</p>
+              </div>
+              <table className="w-full text-sm border-collapse border border-slate-800">
+                <thead>
+                  <tr className="bg-dishub-navy text-white">
+                    <th className="border border-slate-800 px-3 py-2 w-12 text-center">No</th>
+                    <th className="border border-slate-800 px-3 py-2 text-left">Aspek Penilaian</th>
+                    <th className="border border-slate-800 px-3 py-2 w-24 text-center">Nilai</th>
+                    <th className="border border-slate-800 px-3 py-2 w-24 text-center">Huruf</th>
+                    <th className="border border-slate-800 px-3 py-2 w-32 text-center">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {aspek.map((item) => {
+                    const p = getPredikat(item.skor);
+                    return (
+                      <tr key={item.no}>
+                        <td className="border border-slate-800 px-3 py-2 text-center">{item.no}</td>
+                        <td className="border border-slate-800 px-3 py-2">{item.nama}</td>
+                        <td className="border border-slate-800 px-3 py-2 text-center font-semibold">{item.skor}</td>
+                        <td className="border border-slate-800 px-3 py-2 text-center font-bold">{p.huruf}</td>
+                        <td className="border border-slate-800 px-3 py-2 text-center">{p.ket}</td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="bg-amber-50 font-bold">
+                    <td colSpan={2} className="border border-slate-800 px-3 py-2 text-right">Nilai Rata-Rata Keseluruhan</td>
+                    <td className="border border-slate-800 px-3 py-2 text-center">{rataRata}</td>
+                    <td className="border border-slate-800 px-3 py-2 text-center">{predikatTotal.huruf}</td>
+                    <td className="border border-slate-800 px-3 py-2 text-center">{predikatTotal.ket}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      }
+
+      function SuratKeteranganPenelitianDoc({ participant }) {
+        return (
+          <div className="font-serif text-slate-900 leading-relaxed">
+            <KopSuratDishub />
+            <div className="text-center mb-6">
+              <h2 className="text-lg font-bold uppercase underline tracking-wide">Surat Keterangan Telah Melakukan Penelitian</h2>
+              <p className="text-xs mt-1">Nomor: 070/{participant.id.replace('REG-', '')}/Dishub-Btn/XII/2026</p>
+            </div>
+            <p className="text-sm mb-4 text-justify">
+              Yang bertanda tangan di bawah ini, Kepala Dinas Perhubungan Provinsi Banten menerangkan dengan sesungguhnya bahwa mahasiswa/peneliti tersebut di bawah ini:
+            </p>
+            <table className="w-full text-sm mb-4">
+              <tbody>
+                <tr><td className="py-1 w-48 font-semibold">Nama Lengkap</td><td className="py-1 w-4">:</td><td className="py-1 font-bold">{participant.nama}</td></tr>
+                <tr><td className="py-1 font-semibold">NIM</td><td className="py-1">:</td><td className="py-1">{participant.nimNisn}</td></tr>
+                <tr><td className="py-1 font-semibold">Perguruan Tinggi</td><td className="py-1">:</td><td className="py-1">{participant.instansi}</td></tr>
+                <tr><td className="py-1 font-semibold">Program Studi / Jurusan</td><td className="py-1">:</td><td className="py-1">{participant.jurusan}</td></tr>
+                <tr><td className="py-1 font-semibold">Unit / Bidang Penempatan</td><td className="py-1">:</td><td className="py-1">{participant.bidangPenempatan}</td></tr>
+                <tr><td className="py-1 font-semibold">Pembimbing Lapangan</td><td className="py-1">:</td><td className="py-1">{participant.pembimbingLapangan}</td></tr>
+                <tr><td className="py-1 font-semibold">Periode Penelitian</td><td className="py-1">:</td><td className="py-1">{formatTanggalIndo(participant.tanggalMulai)} s.d. {formatTanggalIndo(participant.tanggalSelesai)}</td></tr>
+              </tbody>
+            </table>
+            <p className="text-sm mb-3 text-justify">
+              Benar telah melaksanakan kegiatan penelitian, wawancara, dan pengambilan data di lingkungan <strong>Dinas Perhubungan Provinsi Banten</strong> dalam rangka penyusunan Tugas Akhir/Skripsi dengan judul:
+            </p>
+            <div className="my-4 p-4 bg-slate-50 border-l-4 border-dishub-navy italic font-semibold text-sm text-center">
+              "{participant.judulPenelitian}"
+            </div>
+            <p className="text-sm mb-6 text-justify">
+              Selama melaksanakan kegiatan penelitian, yang bersangkutan telah mengikuti prosedur dan tata tertib yang berlaku dengan baik. Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.
+            </p>
+            <div className="flex justify-end mt-10">
+              <div className="text-center text-sm w-72">
+                <p>Serang, {formatTanggalIndo(participant.tanggalSelesai)}</p>
+                <p className="font-semibold mt-1">a.n. Kepala Dinas Perhubungan</p>
+                <p className="text-xs">Sekretaris Dinas</p>
+                <div className="h-16" />
+                <p className="font-bold underline">Dr. H. Heru Santoso, S.Sos., M.Si.</p>
+                <p className="text-xs">Pembina Tk. I • NIP. 19740219 200003 1 004</p>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function PrintPreviewModal({ docState, onClose }) {
+        if (!docState) return null;
+        const { type, participant } = docState;
+        const titles = {
+          bukti: 'Preview Cetak — Bukti Penerimaan Peserta',
+          sertifikat: `Preview Cetak — Sertifikat Selesai ${participant.jenisKegiatan}`,
+          penelitian: 'Preview Cetak — Surat Keterangan Penelitian',
+        };
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4 sm:p-6 print:static print:inset-auto print:bg-white print:p-0 print:block">
+            <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden print:shadow-none print:rounded-none print:max-w-none">
+              <div className="flex items-center justify-between px-6 py-4 bg-dishub-navy text-white print:hidden">
+                <div>
+                  <h3 className="font-semibold text-sm sm:text-base">{titles[type]}</h3>
+                  <p className="text-xs text-slate-300">Dokumen siap cetak ukuran A4 • Gunakan Ctrl+P atau tombol Cetak</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-dishub-gold text-dishub-navy font-semibold text-sm hover:bg-amber-400 transition"
+                  >
+                    <Printer className="w-4 h-4" /> Cetak / Simpan PDF
+                  </button>
+                  <button onClick={onClose} className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+              <div className="p-6 sm:p-10 bg-white print:p-0">
+                {type === 'bukti' && <BuktiPenerimaanDoc participant={participant} />}
+                {type === 'sertifikat' && <SertifikatPklMagangDoc participant={participant} />}
+                {type === 'penelitian' && <SuratKeteranganPenelitianDoc participant={participant} />}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // =========================================================
+      // 5. PORTAL PENDAFTARAN PUBLIK
+      // =========================================================
+      function PublicPortal({ participants, onRegister, onOpenPrint }) {
+        const [activeTab, setActiveTab] = useState('daftar');
+        const [nama, setNama] = useState('');
+        const [nimNisn, setNimNisn] = useState('');
+        const [jenjang, setJenjang] = useState('SMK');
+        const [jenisKegiatan, setJenisKegiatan] = useState('PKL');
+        const [instansi, setInstansi] = useState('');
+        const [jurusan, setJurusan] = useState('');
+        const [tanggalMulai, setTanggalMulai] = useState('');
+        const [tanggalSelesai, setTanggalSelesai] = useState('');
+        const [suratPengantar, setSuratPengantar] = useState(null);
+        const [judulPenelitian, setJudulPenelitian] = useState('');
+        const [proposalPenelitian, setProposalPenelitian] = useState(null);
+        const [formError, setFormError] = useState('');
+        const [submittedRecord, setSubmittedRecord] = useState(null);
+
+        const [searchNim, setSearchNim] = useState('');
+        const [searchResult, setSearchResult] = useState(undefined);
+
+        const handleJenjangChange = (val) => {
+          setJenjang(val);
+          if (val === 'SMK') {
+            setJenisKegiatan('PKL');
+            setJudulPenelitian('');
+            setProposalPenelitian(null);
+          } else {
+            setJenisKegiatan('Magang');
+          }
+        };
+
+        const handleJenisChange = (val) => {
+          setJenisKegiatan(val);
+          if (val !== 'Penelitian') {
+            setJudulPenelitian('');
+            setProposalPenelitian(null);
+          }
+        };
+
+        const handleFileSim = (e, setter) => {
+          const file = e.target.files?.[0];
+          if (!file) return setter(null);
+          const sizeKB = Math.max(1, Math.round(file.size / 1024));
+          setter({ name: file.name, size: sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB` });
+        };
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          setFormError('');
+          if (!nama.trim() || !nimNisn.trim() || !instansi.trim() || !jurusan.trim() || !tanggalMulai || !tanggalSelesai) {
+            return setFormError('Harap lengkapi seluruh kolom biodata dan periode kegiatan.');
+          }
+          if (tanggalSelesai < tanggalMulai) {
+            return setFormError('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+          }
+          if (!suratPengantar) {
+            return setFormError('Wajib mengunggah file Surat Pengantar (PDF) dari Sekolah/Kampus.');
+          }
+          if (jenisKegiatan === 'Penelitian') {
+            if (!judulPenelitian.trim()) return setFormError('Untuk kategori Penelitian, wajib mengisi Judul Penelitian/Skripsi.');
+            if (!proposalPenelitian) return setFormError('Untuk kategori Penelitian, wajib mengunggah file Proposal Penelitian (PDF).');
+          }
+          if (participants.some((p) => p.nimNisn.toLowerCase() === nimNisn.trim().toLowerCase())) {
+            return setFormError('NIM / NISN tersebut sudah terdaftar. Silakan cek pada tab "Cek Status Pengajuan".');
+          }
+
+          const newParticipant = {
+            id: `REG-2026-${String(participants.length + 1).padStart(3, '0')}`,
+            nama: nama.trim(),
+            nimNisn: nimNisn.trim(),
+            jenjang,
+            jenisKegiatan: jenjang === 'SMK' ? 'PKL' : jenisKegiatan,
+            instansi: instansi.trim(),
+            jurusan: jurusan.trim(),
+            tanggalMulai,
+            tanggalSelesai,
+            suratPengantar,
+            judulPenelitian: jenisKegiatan === 'Penelitian' ? judulPenelitian.trim() : '',
+            proposalPenelitian: jenisKegiatan === 'Penelitian' ? proposalPenelitian : null,
+            status: 'Menunggu Verifikasi',
+            bidangPenempatan: null,
+            pembimbingLapangan: null,
+            alasanPenolakan: null,
+            tanggalDaftar: new Date().toISOString().split('T')[0],
+            presensi: [],
+            logbook: [],
+            logPenelitian: [],
+            nilai: null,
+          };
+
+          onRegister(newParticipant);
+          setSubmittedRecord(newParticipant);
+          setNama(''); setNimNisn(''); setInstansi(''); setJurusan('');
+          setTanggalMulai(''); setTanggalSelesai(''); setSuratPengantar(null);
+          setJudulPenelitian(''); setProposalPenelitian(null);
+        };
+
+        const handleSearchStatus = (e) => {
+          e.preventDefault();
+          const query = searchNim.trim().toLowerCase();
+          if (!query) return;
+          setSearchResult(participants.find((p) => p.nimNisn.toLowerCase() === query) || null);
+        };
+
+        return (
+          <div className="space-y-6 animate-fadeIn">
+            <div className="bg-gradient-to-r from-dishub-navy via-dishub-blue to-slate-800 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-white/10">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                  <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-dishub-gold text-dishub-navy mb-3">
+                    Layanan Terpadu Satu Pintu Kepegawaian
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-bold">Portal Pendaftaran PKL, Magang &amp; Penelitian</h1>
+                  <p className="text-slate-200 text-sm sm:text-base mt-1 max-w-2xl">
+                    Ajukan permohonan Praktik Kerja Lapangan (SMK), Magang Mahasiswa, maupun Riset/Skripsi di lingkungan Dinas Perhubungan Provinsi Banten secara daring.
+                  </p>
+                </div>
+                <div className="flex bg-white/10 p-1 rounded-xl shrink-0 self-start">
+                  <button
+                    onClick={() => setActiveTab('daftar')}
+                    className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition ${activeTab === 'daftar' ? 'bg-dishub-gold text-dishub-navy shadow' : 'text-white hover:bg-white/10'}`}
+                  >
+                    Formulir Pendaftaran
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('status')}
+                    className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition ${activeTab === 'status' ? 'bg-dishub-gold text-dishub-navy shadow' : 'text-white hover:bg-white/10'}`}
+                  >
+                    Cek Status Pengajuan
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {activeTab === 'daftar' && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                  <h2 className="text-lg font-bold text-dishub-navy mb-1">Formulir Permohonan Mandiri</h2>
+                  <p className="text-sm text-slate-500 mb-6">Pastikan seluruh dokumen persyaratan berformat PDF telah disiapkan sebelum mengisi formulir.</p>
+
+                  {submittedRecord && (
+                    <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                      <div className="flex items-start gap-3">
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
+                        <div className="text-sm">
+                          <p className="font-bold">Pengajuan Berhasil Dikirim!</p>
+                          <p className="mt-0.5">Nomor Registrasi: <strong>{submittedRecord.id}</strong> atas nama <strong>{submittedRecord.nama}</strong> ({submittedRecord.jenjang} — {submittedRecord.jenisKegiatan}).</p>
+                          <button
+                            type="button"
+                            onClick={() => { setSearchNim(submittedRecord.nimNisn); setSearchResult(submittedRecord); setActiveTab('status'); }}
+                            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold underline text-emerald-800 hover:text-emerald-950"
+                          >
+                            Cek Status Pengajuan dengan NIM/NISN {submittedRecord.nimNisn} &rarr;
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {formError && (
+                    <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 flex items-start gap-3 text-sm">
+                      <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                      <span>{formError}</span>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-700 mb-1.5">Jenjang Pendidikan <span className="text-red-500">*</span></label>
+                          <div className="grid grid-cols-2 gap-2">
+                            {['SMK', 'Mahasiswa'].map((item) => (
+                              <button
+                                key={item}
+                                type="button"
+                                onClick={() => handleJenjangChange(item)}
+                                className={`py-2.5 px-3 rounded-lg text-sm font-semibold border transition ${jenjang === item ? 'bg-dishub-navy text-white border-dishub-navy shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}`}
+                              >
+                                {item}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Kegiatan <span className="text-red-500">*</span></label>
+                          {jenjang === 'SMK' ? (
+                            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold">
+                              <span>PKL (Praktik Kerja Lapangan)</span>
+                              <span className="inline-flex items-center gap-1 text-xs bg-amber-200/70 px-2 py-0.5 rounded"><Lock className="w-3 h-3" /> Terkunci</span>
+                            </div>
+                          ) : (
+                            <select
+                              value={jenisKegiatan}
+                              onChange={(e) => handleJenisChange(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-dishub-navy outline-none"
+                            >
+                              <option value="Magang">Magang Mahasiswa</option>
+                              <option value="Penelitian">Penelitian / Riset Skripsi</option>
+                            </select>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                        <Info className="w-3.5 h-3.5 text-dishub-blue shrink-0" />
+                        {jenjang === 'SMK' ? 'Aturan sistem: Peserta jenjang SMK otomatis terdaftar sebagai peserta PKL.' : jenisKegiatan === 'Magang' ? 'Mahasiswa Magang wajib melampirkan Surat Pengantar resmi dari Perguruan Tinggi.' : 'Mahasiswa Penelitian wajib mengisi Judul Penelitian dan mengunggah Proposal Penelitian.'}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span className="text-red-500">*</span></label>
+                        <input type="text" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Contoh: Muhammad Rizky Pratama" className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">{jenjang === 'SMK' ? 'NISN' : 'NIM'} <span className="text-red-500">*</span></label>
+                        <input type="text" value={nimNisn} onChange={(e) => setNimNisn(e.target.value)} placeholder={jenjang === 'SMK' ? 'Contoh: 0084512390' : 'Contoh: 3331230045'} className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Asal Sekolah / Kampus <span className="text-red-500">*</span></label>
+                        <input type="text" value={instansi} onChange={(e) => setInstansi(e.target.value)} placeholder={jenjang === 'SMK' ? 'Contoh: SMKN 1 Kota Serang' : 'Contoh: Untirta'} className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Jurusan / Program Studi <span className="text-red-500">*</span></label>
+                        <input type="text" value={jurusan} onChange={(e) => setJurusan(e.target.value)} placeholder="Contoh: Teknik Informatika / TKJ" className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal Mulai <span className="text-red-500">*</span></label>
+                        <input type="date" value={tanggalMulai} onChange={(e) => setTanggalMulai(e.target.value)} className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal Selesai <span className="text-red-500">*</span></label>
+                        <input type="date" value={tanggalSelesai} onChange={(e) => setTanggalSelesai(e.target.value)} className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                    </div>
+
+                    {jenjang === 'Mahasiswa' && jenisKegiatan === 'Penelitian' && (
+                      <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-4">
+                        <div className="flex items-center gap-2 text-dishub-navy font-bold text-sm">
+                          <FileText className="w-4 h-4" /> Persyaratan Khusus Penelitian / Skripsi
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-700 mb-1.5">Judul Penelitian / Skripsi <span className="text-red-500">*</span></label>
+                          <textarea rows={2} value={judulPenelitian} onChange={(e) => setJudulPenelitian(e.target.value)} placeholder="Tuliskan judul lengkap penelitian atau tugas akhir Anda..." className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-700 mb-1.5">Upload Proposal Penelitian (PDF) <span className="text-red-500">*</span></label>
+                          <label className="flex items-center justify-between px-4 py-3 rounded-lg border-2 border-dashed border-blue-300 bg-white hover:bg-blue-50 cursor-pointer transition">
+                            <div className="flex items-center gap-3">
+                              <Upload className="w-5 h-5 text-dishub-blue" />
+                              <span className="text-sm text-slate-600">{proposalPenelitian ? `${proposalPenelitian.name} (${proposalPenelitian.size})` : 'Pilih file Proposal Penelitian (.pdf)'}</span>
+                            </div>
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded bg-blue-100 text-dishub-navy">Browse</span>
+                            <input type="file" accept=".pdf,application/pdf" className="hidden" onChange={(e) => handleFileSim(e, setProposalPenelitian)} />
+                          </label>
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">Upload Surat Pengantar Sekolah / Kampus (PDF) <span className="text-red-500">*</span></label>
+                      <label className="flex items-center justify-between px-4 py-3.5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer transition">
+                        <div className="flex items-center gap-3">
+                          <Upload className="w-5 h-5 text-dishub-navy" />
+                          <div>
+                            <p className="text-sm font-medium text-slate-700">{suratPengantar ? `${suratPengantar.name} (${suratPengantar.size})` : 'Klik untuk memilih file Surat Pengantar (.pdf)'}</p>
+                            <p className="text-xs text-slate-400">Maksimal ukuran file 5 MB (Simulasi)</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-dishub-navy text-white">Pilih File</span>
+                        <input type="file" accept=".pdf,application/pdf" className="hidden" onChange={(e) => handleFileSim(e, setSuratPengantar)} />
+                      </label>
+                    </div>
+
+                    <button type="submit" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white font-semibold text-sm shadow-md transition">
+                      <Send className="w-4 h-4 text-dishub-gold" /> Kirim Pengajuan Permohonan
+                    </button>
+                  </form>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h3 className="font-bold text-dishub-navy mb-3">Ketentuan Kategori Peserta</h3>
+                    <ul className="space-y-3 text-sm text-slate-600">
+                      <li className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <p className="font-bold text-dishub-navy">1. Siswa SMK &rarr; PKL</p>
+                        <p className="text-xs mt-1">Otomatis terdaftar dalam kategori Praktik Kerja Lapangan. Wajib melampirkan Surat Pengantar resmi dari sekolah.</p>
+                      </li>
+                      <li className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <p className="font-bold text-dishub-navy">2. Mahasiswa &rarr; Magang</p>
+                        <p className="text-xs mt-1">Program magang kerja di unit/bidang Dishub Banten. Wajib melampirkan Surat Pengantar dari Fakultas/Kampus.</p>
+                      </li>
+                      <li className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <p className="font-bold text-dishub-navy">3. Mahasiswa &rarr; Penelitian</p>
+                        <p className="text-xs mt-1">Pengambilan data skripsi/riset. Wajib mencantumkan Judul Penelitian serta mengunggah Proposal Penelitian dan Surat Pengantar.</p>
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="bg-amber-50 rounded-2xl border border-amber-200 p-5 text-sm text-amber-900">
+                    <p className="font-bold mb-1">Lokasi Kantor Penempatan</p>
+                    <p className="text-xs leading-relaxed">
+                      Dinas Perhubungan Provinsi Banten berada di Kawasan Pusat Pemerintahan Provinsi Banten (KP3B), Jl. Syekh Nawawi Al-Bantani, Palima, Curug, Kota Serang.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'status' && (
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl mx-auto">
+                <h2 className="text-lg font-bold text-dishub-navy mb-1">Cek Status Pengajuan &amp; Cetak Bukti Penerimaan</h2>
+                <p className="text-sm text-slate-500 mb-5">Masukkan NIM atau NISN yang Anda gunakan saat mendaftar.</p>
+
+                <form onSubmit={handleSearchStatus} className="flex flex-col sm:flex-row gap-3 mb-4">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchNim}
+                      onChange={(e) => setSearchNim(e.target.value)}
+                      placeholder="Masukkan NIM / NISN (contoh: 0084512390)..."
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none"
+                    />
+                  </div>
+                  <button type="submit" className="px-5 py-2.5 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white font-semibold text-sm transition">
+                    Periksa Status
+                  </button>
+                </form>
+
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-6">
+                  <span>Contoh uji cepat:</span>
+                  {[
+                    { label: 'Diterima (PKL)', nim: '0084512390' },
+                    { label: 'Diterima (Penelitian)', nim: '221140089' },
+                    { label: 'Menunggu Verifikasi', nim: '0087721904' },
+                    { label: 'Ditolak', nim: '230445198' },
+                  ].map((demo) => (
+                    <button
+                      key={demo.nim}
+                      type="button"
+                      onClick={() => {
+                        setSearchNim(demo.nim);
+                        setSearchResult(participants.find((p) => p.nimNisn === demo.nim) || null);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition"
+                    >
+                      {demo.label}: {demo.nim}
+                    </button>
+                  ))}
+                </div>
+
+                {searchResult === null && (
+                  <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-600">
+                    Data dengan NIM / NISN <strong>"{searchNim}"</strong> tidak ditemukan.
+                  </div>
+                )}
+
+                {searchResult && (
+                  <div className="rounded-2xl border border-slate-200 overflow-hidden">
+                    <div className="p-5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-semibold text-slate-500">ID Registrasi: {searchResult.id}</span>
+                        <h3 className="text-lg font-bold text-dishub-navy">{searchResult.nama}</h3>
+                        <p className="text-sm text-slate-600">{searchResult.instansi} • {searchResult.jurusan}</p>
+                      </div>
+                      <div>
+                        {searchResult.status === 'Diterima' && (
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <CheckCircle2 className="w-4 h-4" /> Diterima
+                          </span>
+                        )}
+                        {searchResult.status === 'Menunggu Verifikasi' && (
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            <Clock className="w-4 h-4" /> Menunggu Verifikasi
+                          </span>
+                        )}
+                        {searchResult.status === 'Ditolak' && (
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">
+                            <XCircle className="w-4 h-4" /> Ditolak
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-5 space-y-4 text-sm">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-xs text-slate-400">Jenjang / Jenis Kegiatan</p>
+                          <p className="font-semibold text-slate-800">{searchResult.jenjang} — {searchResult.jenisKegiatan}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-slate-400">Periode Pelaksanaan</p>
+                          <p className="font-semibold text-slate-800">{formatTanggalIndo(searchResult.tanggalMulai)} s.d. {formatTanggalIndo(searchResult.tanggalSelesai)}</p>
+                        </div>
+                      </div>
+
+                      {searchResult.status === 'Diterima' && (
+                        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <p className="text-xs text-emerald-700 font-medium">Bidang Penempatan</p>
+                              <p className="font-bold text-emerald-950">{searchResult.bidangPenempatan}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-emerald-700 font-medium">Pembimbing Lapangan</p>
+                              <p className="font-bold text-emerald-950">{searchResult.pembimbingLapangan}</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onOpenPrint({ type: 'bukti', participant: searchResult })}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white font-semibold text-xs sm:text-sm transition shadow-sm"
+                          >
+                            <Printer className="w-4 h-4 text-dishub-gold" /> Cetak Bukti Penerimaan
+                          </button>
+                        </div>
+                      )}
+
+                      {searchResult.status === 'Menunggu Verifikasi' && (
+                        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+                          Berkas pengajuan Anda sedang dalam proses pemeriksaan oleh Bagian Kepegawaian Dinas Perhubungan Provinsi Banten.
+                        </div>
+                      )}
+
+                      {searchResult.status === 'Ditolak' && (
+                        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm">
+                          <p className="font-bold">Keterangan Penolakan:</p>
+                          <p className="mt-1">{searchResult.alasanPenolakan}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      // =========================================================
+      // 6. DASHBOARD ADMIN KEPEGAWAIAN
+      // =========================================================
+      function AdminDashboard({ participants, onApprove, onReject, onUpdateNilai }) {
+        const [filterJenis, setFilterJenis] = useState('Semua');
+        const [filterBidang, setFilterBidang] = useState('Semua');
+        const [searchQuery, setSearchQuery] = useState('');
+        const [approveModalTarget, setApproveModalTarget] = useState(null);
+        const [selectedBidang, setSelectedBidang] = useState(BIDANG_LIST[0].nama);
+        const [pembimbingInput, setPembimbingInput] = useState('');
+        const [rejectModalTarget, setRejectModalTarget] = useState(null);
+        const [alasanTolak, setAlasanTolak] = useState('');
+        const [nilaiModalTarget, setNilaiModalTarget] = useState(null);
+        const [nilaiForm, setNilaiForm] = useState({ disiplin: 90, teknis: 90, kerjasama: 90, etika: 90 });
+
+        const pendingList = useMemo(() => participants.filter((p) => p.status === 'Menunggu Verifikasi'), [participants]);
+        const activeList = useMemo(() => participants.filter((p) => p.status === 'Diterima'), [participants]);
+
+        const countByJenis = useMemo(() => ({
+          PKL: activeList.filter((p) => p.jenisKegiatan === 'PKL').length,
+          Magang: activeList.filter((p) => p.jenisKegiatan === 'Magang').length,
+          Penelitian: activeList.filter((p) => p.jenisKegiatan === 'Penelitian').length,
+        }), [activeList]);
+
+        const kuotaPerBidang = useMemo(() => BIDANG_LIST.map((b) => {
+          const terisi = activeList.filter((p) => p.bidangPenempatan === b.nama).length;
+          return { ...b, terisi, tersedia: Math.max(0, b.kuota - terisi) };
+        }), [activeList]);
+
+        const totalKuotaTersedia = kuotaPerBidang.reduce((acc, b) => acc + b.tersedia, 0);
+
+        const filteredActive = useMemo(() => activeList.filter((p) => {
+          const matchJenis = filterJenis === 'Semua' || p.jenisKegiatan === filterJenis;
+          const matchBidang = filterBidang === 'Semua' || p.bidangPenempatan === filterBidang;
+          const q = searchQuery.trim().toLowerCase();
+          const matchSearch = !q || p.nama.toLowerCase().includes(q) || p.instansi.toLowerCase().includes(q) || p.nimNisn.toLowerCase().includes(q);
+          return matchJenis && matchBidang && matchSearch;
+        }), [activeList, filterJenis, filterBidang, searchQuery]);
+
+        const handleExportCSV = () => {
+          const headers = ['ID Registrasi', 'Nama Lengkap', 'NIM/NISN', 'Jenjang', 'Jenis Kegiatan', 'Instansi Asal', 'Jurusan', 'Bidang Penempatan', 'Pembimbing Lapangan', 'Tanggal Mulai', 'Tanggal Selesai', 'Judul Penelitian'];
+          const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+          const rows = filteredActive.map((p) => [p.id, p.nama, p.nimNisn, p.jenjang, p.jenisKegiatan, p.instansi, p.jurusan, p.bidangPenempatan, p.pembimbingLapangan, p.tanggalMulai, p.tanggalSelesai, p.judulPenelitian || '-'].map(escapeCsv).join(','));
+          const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `Laporan_Peserta_SIMAGANG_DishubBanten_${new Date().toISOString().split('T')[0]}.csv`;
+          link.click();
+          URL.revokeObjectURL(url);
+        };
+
+        return (
+          <div className="space-y-6 animate-fadeIn">
+            <div>
+              <h1 className="text-2xl font-bold text-dishub-navy">Dashboard Admin Kepegawaian Dishub Banten</h1>
+              <p className="text-sm text-slate-500">Kelola verifikasi pengajuan, penempatan bidang, kuota, dan rekapitulasi peserta aktif.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Peserta Aktif</p>
+                  <p className="text-3xl font-extrabold text-dishub-navy mt-1">{activeList.length}</p>
+                  <p className="text-xs text-emerald-600 font-medium mt-1">{pendingList.length} pengajuan menunggu verifikasi</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-dishub-navy text-dishub-gold flex items-center justify-center"><Users className="w-6 h-6" /></div>
+              </div>
+
+              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Komposisi Peserta Aktif</p>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                    <GraduationCap className="w-4 h-4 text-amber-700 mx-auto mb-1" />
+                    <p className="text-lg font-bold text-amber-900">{countByJenis.PKL}</p>
+                    <p className="text-[11px] font-semibold text-amber-700">PKL (SMK)</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
+                    <Briefcase className="w-4 h-4 text-blue-700 mx-auto mb-1" />
+                    <p className="text-lg font-bold text-blue-900">{countByJenis.Magang}</p>
+                    <p className="text-[11px] font-semibold text-blue-700">Magang</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-purple-50 border border-purple-200 text-center">
+                    <BookOpen className="w-4 h-4 text-purple-700 mx-auto mb-1" />
+                    <p className="text-lg font-bold text-purple-900">{countByJenis.Penelitian}</p>
+                    <p className="text-[11px] font-semibold text-purple-700">Penelitian</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Kuota Tersedia per Bidang</p>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Total Sisa: {totalKuotaTersedia}</span>
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  {kuotaPerBidang.map((b) => (
+                    <div key={b.id} className="flex items-center justify-between">
+                      <span className="text-slate-600 truncate pr-2">{b.nama}</span>
+                      <span className="font-semibold text-dishub-navy shrink-0">{b.tersedia} / {b.kuota} slot</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                <h2 className="font-bold text-dishub-navy flex items-center gap-2">
+                  Daftar Pengajuan Masuk
+                  <span className="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 font-bold">{pendingList.length} Pending</span>
+                </h2>
+                <p className="text-xs text-slate-500">Verifikasi kelengkapan dokumen dan tentukan bidang penempatan beserta pembimbing.</p>
+              </div>
+              {pendingList.length === 0 ? (
+                <div className="p-8 text-center text-sm text-slate-500">Tidak ada pengajuan baru yang menunggu verifikasi saat ini.</div>
+              ) : (
+                <div className="divide-y divide-slate-200">
+                  {pendingList.map((item) => (
+                    <div key={item.id} className="p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 hover:bg-slate-50/70 transition">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">{item.id}</span>
+                          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${item.jenisKegiatan === 'PKL' ? 'bg-amber-100 text-amber-800' : item.jenisKegiatan === 'Magang' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}`}>
+                            {item.jenjang} — {item.jenisKegiatan}
+                          </span>
+                          <span className="text-xs text-slate-400">Diajukan: {formatTanggalIndo(item.tanggalDaftar)}</span>
+                        </div>
+                        <h3 className="font-bold text-slate-900 text-base">{item.nama} <span className="font-normal text-sm text-slate-500">({item.nimNisn})</span></h3>
+                        <p className="text-sm text-slate-600">{item.instansi} • {item.jurusan} • Periode: <strong>{formatTanggalIndo(item.tanggalMulai)} s.d. {formatTanggalIndo(item.tanggalSelesai)}</strong></p>
+                        {item.jenisKegiatan === 'Penelitian' && (
+                          <p className="text-xs bg-purple-50 border border-purple-200 text-purple-900 px-3 py-1.5 rounded-lg inline-block">
+                            <strong>Judul Penelitian:</strong> "{item.judulPenelitian}"
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-3 pt-1 text-xs text-dishub-blue">
+                          <span className="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded"><FileText className="w-3.5 h-3.5" /> Surat: {item.suratPengantar?.name}</span>
+                          {item.proposalPenelitian && <span className="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded"><FileText className="w-3.5 h-3.5" /> Proposal: {item.proposalPenelitian.name}</span>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button onClick={() => { setApproveModalTarget(item); setSelectedBidang(BIDANG_LIST[0].nama); setPembimbingInput(''); }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                          <CheckCircle2 className="w-4 h-4" /> Setujui
+                        </button>
+                        <button onClick={() => { setRejectModalTarget(item); setAlasanTolak(''); }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-red-300 text-sm font-semibold transition">
+                          <XCircle className="w-4 h-4" /> Tolak
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                  <h2 className="font-bold text-dishub-navy">Data Peserta Aktif</h2>
+                  <p className="text-xs text-slate-500">Menampilkan {filteredActive.length} dari {activeList.length} peserta aktif</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Cari nama / kampus..." className="pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm">
+                    <Filter className="w-3.5 h-3.5 text-slate-500" />
+                    <select value={filterJenis} onChange={(e) => setFilterJenis(e.target.value)} className="bg-transparent outline-none font-medium text-slate-700">
+                      <option value="Semua">Semua Jenis</option>
+                      <option value="PKL">PKL</option>
+                      <option value="Magang">Magang</option>
+                      <option value="Penelitian">Penelitian</option>
+                    </select>
+                  </div>
+                  <select value={filterBidang} onChange={(e) => setFilterBidang(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 outline-none">
+                    <option value="Semua">Semua Bidang</option>
+                    {BIDANG_LIST.map((b) => <option key={b.id} value={b.nama}>{b.nama}</option>)}
+                  </select>
+                  <button onClick={handleExportCSV} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                    <Download className="w-4 h-4 text-dishub-gold" /> Export Laporan (CSV)
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                    <tr>
+                      <th className="px-5 py-3.5">Peserta</th>
+                      <th className="px-5 py-3.5">Kategori</th>
+                      <th className="px-5 py-3.5">Asal Sekolah / Kampus</th>
+                      <th className="px-5 py-3.5">Bidang &amp; Pembimbing</th>
+                      <th className="px-5 py-3.5">Periode</th>
+                      <th className="px-5 py-3.5 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {filteredActive.length === 0 ? (
+                      <tr><td colSpan={6} className="px-5 py-8 text-center text-slate-500">Tidak ada peserta yang sesuai dengan filter.</td></tr>
+                    ) : (
+                      filteredActive.map((p) => (
+                        <tr key={p.id} className="hover:bg-slate-50/70">
+                          <td className="px-5 py-3.5"><p className="font-bold text-slate-900">{p.nama}</p><p className="text-xs text-slate-500">{p.nimNisn} • {p.id}</p></td>
+                          <td className="px-5 py-3.5"><span className={`inline-block text-xs font-bold px-2.5 py-1 rounded-full ${p.jenisKegiatan === 'PKL' ? 'bg-amber-100 text-amber-800' : p.jenisKegiatan === 'Magang' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}`}>{p.jenisKegiatan}</span></td>
+                          <td className="px-5 py-3.5"><p className="font-medium text-slate-800">{p.instansi}</p><p className="text-xs text-slate-500">{p.jurusan}</p></td>
+                          <td className="px-5 py-3.5"><p className="font-semibold text-dishub-navy">{p.bidangPenempatan}</p><p className="text-xs text-slate-500">{p.pembimbingLapangan}</p></td>
+                          <td className="px-5 py-3.5 text-xs text-slate-600 whitespace-nowrap">{formatTanggalIndo(p.tanggalMulai)}<br />s.d. {formatTanggalIndo(p.tanggalSelesai)}</td>
+                          <td className="px-5 py-3.5 text-center">
+                            {p.jenisKegiatan !== 'Penelitian' ? (
+                              <button onClick={() => { setNilaiModalTarget(p); setNilaiForm(p.nilai || { disiplin: 90, teknis: 88, kerjasama: 90, etika: 92 }); }} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                                <Award className="w-3.5 h-3.5" /> Input Nilai
+                              </button>
+                            ) : <span className="text-xs text-slate-400 italic">Non-Nilai</span>}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {approveModalTarget && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+                  <div className="px-6 py-4 bg-dishub-navy text-white flex items-center justify-between">
+                    <h3 className="font-bold">Setujui &amp; Tempatkan Peserta</h3>
+                    <button onClick={() => setApproveModalTarget(null)} className="p-1 rounded hover:bg-white/10"><X className="w-5 h-5" /></button>
+                  </div>
+                  <form onSubmit={(e) => { e.preventDefault(); if (!pembimbingInput.trim()) return; onApprove(approveModalTarget.id, selectedBidang, pembimbingInput.trim()); setApproveModalTarget(null); }} className="p-6 space-y-4">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                      <p className="font-bold text-dishub-navy">{approveModalTarget.nama}</p>
+                      <p className="text-xs text-slate-600">{approveModalTarget.jenjang} — {approveModalTarget.jenisKegiatan} • {approveModalTarget.instansi}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">Pilih Bidang Penempatan <span className="text-red-500">*</span></label>
+                      <select value={selectedBidang} onChange={(e) => setSelectedBidang(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-dishub-navy outline-none">
+                        {kuotaPerBidang.map((b) => <option key={b.id} value={b.nama}>{b.nama} (Sisa kuota: {b.tersedia})</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">Nama Pembimbing Lapangan <span className="text-red-500">*</span></label>
+                      <input type="text" required value={pembimbingInput} onChange={(e) => setPembimbingInput(e.target.value)} placeholder="Contoh: Budi Santoso, S.T., M.T." className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                    </div>
+                    <div className="flex justify-end gap-2 pt-2">
+                      <button type="button" onClick={() => setApproveModalTarget(null)} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+                      <button type="submit" className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan &amp; Setujui</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {rejectModalTarget && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+                  <div className="px-6 py-4 bg-red-700 text-white flex items-center justify-between">
+                    <h3 className="font-bold">Tolak Pengajuan</h3>
+                    <button onClick={() => setRejectModalTarget(null)} className="p-1 rounded hover:bg-white/10"><X className="w-5 h-5" /></button>
+                  </div>
+                  <form onSubmit={(e) => { e.preventDefault(); if (!alasanTolak.trim()) return; onReject(rejectModalTarget.id, alasanTolak.trim()); setRejectModalTarget(null); }} className="p-6 space-y-4">
+                    <p className="text-sm text-slate-600">Anda akan menolak pengajuan atas nama <strong>{rejectModalTarget.nama}</strong> ({rejectModalTarget.instansi}).</p>
+                    <div>
+                      <label className="block text-sm font-semibold text-slate-700 mb-1.5">Alasan Penolakan <span className="text-red-500">*</span></label>
+                      <textarea rows={3} required value={alasanTolak} onChange={(e) => setAlasanTolak(e.target.value)} placeholder="Contoh: Kuota pada periode yang diajukan telah penuh..." className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-500 outline-none" />
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button type="button" onClick={() => setRejectModalTarget(null)} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+                      <button type="submit" className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Konfirmasi Tolak</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {nilaiModalTarget && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+                  <div className="px-6 py-4 bg-dishub-navy text-white flex items-center justify-between">
+                    <h3 className="font-bold">Input Nilai Evaluasi {nilaiModalTarget.jenisKegiatan}</h3>
+                    <button onClick={() => setNilaiModalTarget(null)} className="p-1 rounded hover:bg-white/10"><X className="w-5 h-5" /></button>
+                  </div>
+                  <form onSubmit={(e) => { e.preventDefault(); onUpdateNilai(nilaiModalTarget.id, { disiplin: Number(nilaiForm.disiplin), teknis: Number(nilaiForm.teknis), kerjasama: Number(nilaiForm.kerjasama), etika: Number(nilaiForm.etika) }); setNilaiModalTarget(null); }} className="p-6 space-y-4">
+                    <div className="text-sm"><p className="font-bold text-dishub-navy">{nilaiModalTarget.nama}</p><p className="text-xs text-slate-500">{nilaiModalTarget.bidangPenempatan}</p></div>
+                    <div className="grid grid-cols-2 gap-3">
+                      {[{ key: 'disiplin', label: 'Kedisiplinan' }, { key: 'teknis', label: 'Kemampuan Teknis' }, { key: 'kerjasama', label: 'Kerja Sama' }, { key: 'etika', label: 'Etika & Tanggung Jawab' }].map((f) => (
+                        <div key={f.key}>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">{f.label} (0-100)</label>
+                          <input type="number" min={0} max={100} required value={nilaiForm[f.key]} onChange={(e) => setNilaiForm({ ...nilaiForm, [f.key]: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex justify-end gap-2 pt-2">
+                      <button type="button" onClick={() => setNilaiModalTarget(null)} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+                      <button type="submit" className="px-5 py-2 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white text-sm font-semibold">Simpan Nilai</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      // =========================================================
+      // 7. PORTAL PESERTA AKTIF
+      // =========================================================
+      function ParticipantPortal({ participants, onCheckIn, onCheckOut, onAddLogbook, onAddPenelitianLog, onOpenPrint }) {
+        const activeParticipants = useMemo(() => participants.filter((p) => p.status === 'Diterima'), [participants]);
+        const [selectedId, setSelectedId] = useState(activeParticipants[0]?.id || '');
+        const [subTab, setSubTab] = useState('aktivitas');
+        const [logTanggal, setLogTanggal] = useState(new Date().toISOString().split('T')[0]);
+        const [logKegiatan, setLogKegiatan] = useState('');
+        const [logHasil, setLogHasil] = useState('');
+        const [penTanggal, setPenTanggal] = useState(new Date().toISOString().split('T')[0]);
+        const [penNarasumber, setPenNarasumber] = useState('');
+        const [penBidang, setPenBidang] = useState('');
+        const [penMetode, setPenMetode] = useState('Wawancara');
+        const [penRingkasan, setPenRingkasan] = useState('');
+
+        const currentParticipant = useMemo(() => activeParticipants.find((p) => p.id === selectedId) || activeParticipants[0], [activeParticipants, selectedId]);
+
+        if (!currentParticipant) {
+          return <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">Belum ada peserta berstatus Diterima. Silakan setujui pengajuan di Dashboard Admin terlebih dahulu.</div>;
+        }
+
+        const isPenelitian = currentParticipant.jenisKegiatan === 'Penelitian';
+        const todayStr = new Date().toISOString().split('T')[0];
+        const todayPresensi = currentParticipant.presensi?.find((pr) => pr.tanggal === todayStr);
+
+        return (
+          <div className="space-y-6 animate-fadeIn">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-dishub-navy text-dishub-gold flex items-center justify-center shrink-0"><UserCheck className="w-5 h-5" /></div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Simulasi Login Peserta Aktif</p>
+                  <p className="text-sm font-bold text-dishub-navy">Pilih profil peserta untuk menguji fitur PKL, Magang, atau Penelitian</p>
+                </div>
+              </div>
+              <select value={currentParticipant.id} onChange={(e) => setSelectedId(e.target.value)} className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-dishub-navy outline-none focus:ring-2 focus:ring-dishub-navy">
+                {activeParticipants.map((p) => <option key={p.id} value={p.id}>[{p.jenisKegiatan}] {p.nama} — {p.instansi}</option>)}
+              </select>
+            </div>
+
+            <div className="bg-gradient-to-r from-dishub-navy to-dishub-blue rounded-2xl p-6 text-white shadow-md">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-dishub-gold text-dishub-navy">{currentParticipant.jenjang} — {currentParticipant.jenisKegiatan}</span>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white">{currentParticipant.bidangPenempatan}</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-bold">{currentParticipant.nama}</h2>
+                  <p className="text-sm text-slate-200 mt-0.5">{currentParticipant.nimNisn} • {currentParticipant.instansi} ({currentParticipant.jurusan})</p>
+                  <p className="text-xs text-amber-200 mt-1">Pembimbing Lapangan: <strong>{currentParticipant.pembimbingLapangan}</strong> • Periode: {formatTanggalIndo(currentParticipant.tanggalMulai)} s.d. {formatTanggalIndo(currentParticipant.tanggalSelesai)}</p>
+                </div>
+                <div className="flex bg-white/10 p-1 rounded-xl self-start shrink-0">
+                  <button onClick={() => setSubTab('aktivitas')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${subTab === 'aktivitas' ? 'bg-dishub-gold text-dishub-navy shadow' : 'text-white hover:bg-white/10'}`}>
+                    {isPenelitian ? 'Log Kunjungan Riset' : 'Presensi & Logbook'}
+                  </button>
+                  <button onClick={() => setSubTab('dokumen')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${subTab === 'dokumen' ? 'bg-dishub-gold text-dishub-navy shadow' : 'text-white hover:bg-white/10'}`}>
+                    Dokumen Akhir
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {subTab === 'aktivitas' && !isPenelitian && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold text-dishub-navy flex items-center gap-2"><MapPin className="w-5 h-5 text-dishub-gold" /> Presensi Harian</h3>
+                    <span className="text-xs font-medium text-slate-500">{formatTanggalIndo(todayStr)}</span>
+                  </div>
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                    <p className="font-bold text-slate-700 flex items-center gap-1.5"><Navigation className="w-3.5 h-3.5 text-emerald-600" /> Titik Geofencing Terdeteksi</p>
+                    <p className="text-slate-600">Gedung Dinas Perhubungan Provinsi Banten (KP3B Curug, Serang)</p>
+                    <p className="text-emerald-700 font-semibold">Koordinat: -6.1714, 106.1592 (Radius 35m — Dalam Area Kantor)</p>
+                  </div>
+
+                  {!todayPresensi ? (
+                    <button onClick={() => onCheckIn(currentParticipant.id)} className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                      <CheckCircle2 className="w-4 h-4" /> Check-In Lokasi Kantor KP3B Serang
+                    </button>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
+                        <p className="font-bold flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Sudah Check-In Hari Ini</p>
+                        <p className="text-xs mt-1">Masuk: <strong>{todayPresensi.waktuMasuk} WIB</strong> {todayPresensi.waktuPulang && <>• Pulang: <strong>{todayPresensi.waktuPulang} WIB</strong></>}</p>
+                      </div>
+                      {!todayPresensi.waktuPulang && (
+                        <button onClick={() => onCheckOut(currentParticipant.id, todayPresensi.id)} className="w-full py-2.5 px-4 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+                          <Clock className="w-4 h-4 text-dishub-gold" /> Check-Out Pulang
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="pt-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Riwayat Presensi ({currentParticipant.presensi?.length || 0})</p>
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      {(currentParticipant.presensi || []).length === 0 ? <p className="text-xs text-slate-400 italic">Belum ada riwayat presensi.</p> : [...currentParticipant.presensi].reverse().map((pr) => (
+                        <div key={pr.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs">
+                          <div className="flex justify-between font-bold text-slate-800">
+                            <span>{formatTanggalIndo(pr.tanggal)}</span>
+                            <span className="text-emerald-700">{pr.waktuMasuk} - {pr.waktuPulang || 'Aktif'}</span>
+                          </div>
+                          <p className="text-slate-500 mt-0.5">{pr.lokasi}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-2 space-y-6">
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 className="font-bold text-dishub-navy flex items-center gap-2 mb-4"><ClipboardList className="w-5 h-5 text-dishub-gold" /> Isi Jurnal / Logbook Kegiatan Harian</h3>
+                    <form onSubmit={(e) => { e.preventDefault(); if (!logKegiatan.trim() || !logHasil.trim()) return; onAddLogbook(currentParticipant.id, { id: `LB-${Date.now()}`, tanggal: logTanggal, kegiatan: logKegiatan.trim(), hasil: logHasil.trim() }); setLogKegiatan(''); setLogHasil(''); }} className="space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kegiatan</label>
+                          <input type="date" required value={logTanggal} onChange={(e) => setLogTanggal(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Uraian Kegiatan / Tugas</label>
+                          <input type="text" required value={logKegiatan} onChange={(e) => setLogKegiatan(e.target.value)} placeholder="Contoh: Pendataan izin trayek angkutan AKDP..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Output / Hasil yang Dicapai</label>
+                        <textarea rows={2} required value={logHasil} onChange={(e) => setLogHasil(e.target.value)} placeholder="Contoh: 20 berkas berhasil diinput dan diverifikasi pembimbing..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <button type="submit" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white text-sm font-semibold transition">
+                        <Plus className="w-4 h-4 text-dishub-gold" /> Simpan Logbook Harian
+                      </button>
+                    </form>
+                  </div>
+
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 className="font-bold text-dishub-navy mb-4">Daftar Riwayat Logbook ({currentParticipant.logbook?.length || 0})</h3>
+                    {(currentParticipant.logbook || []).length === 0 ? <p className="text-sm text-slate-500 italic">Belum ada catatan logbook harian.</p> : (
+                      <div className="space-y-3">
+                        {[...currentParticipant.logbook].reverse().map((lb) => (
+                          <div key={lb.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <span className="inline-block text-xs font-bold px-2.5 py-0.5 rounded bg-dishub-navy/10 text-dishub-navy mb-1.5">{formatTanggalIndo(lb.tanggal)}</span>
+                            <p className="font-semibold text-slate-900 text-sm">{lb.kegiatan}</p>
+                            <p className="text-xs text-slate-600 mt-1"><strong>Hasil:</strong> {lb.hasil}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {subTab === 'aktivitas' && isPenelitian && (
+              <div className="space-y-6">
+                <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p className="font-bold">Mode Peserta Penelitian / Riset Skripsi</p>
+                    <p className="text-xs text-purple-800 mt-0.5">Peserta Penelitian tidak diwajibkan mengisi absensi harian. Catat setiap kunjungan, wawancara, atau pengambilan data pada log di bawah ini.</p>
+                  </div>
+                  <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-purple-800 shrink-0">Judul: "{currentParticipant.judulPenelitian}"</span>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 className="font-bold text-dishub-navy flex items-center gap-2 mb-4"><MessageSquare className="w-5 h-5 text-dishub-gold" /> Catat Kunjungan / Wawancara</h3>
+                    <form onSubmit={(e) => { e.preventDefault(); if (!penNarasumber.trim() || !penRingkasan.trim()) return; onAddPenelitianLog(currentParticipant.id, { id: `LP-${Date.now()}`, tanggal: penTanggal, narasumber: penNarasumber.trim(), bidangDitemui: penBidang.trim() || currentParticipant.bidangPenempatan, metode: penMetode, ringkasan: penRingkasan.trim() }); setPenNarasumber(''); setPenBidang(''); setPenRingkasan(''); }} className="space-y-3.5">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kunjungan</label>
+                        <input type="date" required value={penTanggal} onChange={(e) => setPenTanggal(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Bidang yang Dikunjungi</label>
+                        <input type="text" value={penBidang} onChange={(e) => setPenBidang(e.target.value)} placeholder={currentParticipant.bidangPenempatan} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Narasumber / Pejabat Ditemui <span className="text-red-500">*</span></label>
+                        <input type="text" required value={penNarasumber} onChange={(e) => setPenNarasumber(e.target.value)} placeholder="Contoh: Drs. Agus Supriatna, M.H." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Metode Pengambilan Data</label>
+                        <select value={penMetode} onChange={(e) => setPenMetode(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-dishub-navy outline-none">
+                          <option value="Wawancara">Wawancara</option>
+                          <option value="Observasi Lapangan">Observasi Lapangan</option>
+                          <option value="Pengambilan Data Sekunder">Pengambilan Data Sekunder</option>
+                          <option value="Wawancara & Pengambilan Data">Wawancara &amp; Pengambilan Data</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Ringkasan Data / Hasil Wawancara <span className="text-red-500">*</span></label>
+                        <textarea rows={3} required value={penRingkasan} onChange={(e) => setPenRingkasan(e.target.value)} placeholder="Tuliskan poin penting hasil wawancara atau dokumen yang diperoleh..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-dishub-navy outline-none" />
+                      </div>
+                      <button type="submit" className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white text-sm font-semibold transition">
+                        <Plus className="w-4 h-4 text-dishub-gold" /> Simpan Catatan Riset
+                      </button>
+                    </form>
+                  </div>
+
+                  <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 className="font-bold text-dishub-navy mb-4">Riwayat Kunjungan &amp; Pengambilan Data ({currentParticipant.logPenelitian?.length || 0})</h3>
+                    {(currentParticipant.logPenelitian || []).length === 0 ? <p className="text-sm text-slate-500 italic">Belum ada catatan kunjungan/wawancara penelitian.</p> : (
+                      <div className="space-y-3">
+                        {[...currentParticipant.logPenelitian].reverse().map((lp) => (
+                          <div key={lp.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold px-2.5 py-0.5 rounded bg-purple-100 text-purple-800">{formatTanggalIndo(lp.tanggal)} • {lp.metode}</span>
+                              <span className="text-xs font-medium text-slate-500">{lp.bidangDitemui}</span>
+                            </div>
+                            <p className="font-bold text-slate-900 text-sm">Narasumber: {lp.narasumber}</p>
+                            <p className="text-sm text-slate-600">{lp.ringkasan}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {subTab === 'dokumen' && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div className="max-w-2xl">
+                  <h3 className="text-lg font-bold text-dishub-navy mb-1">Menu Output Dokumen Akhir Resmi</h3>
+                  <p className="text-sm text-slate-500 mb-6">Dokumen dicetak dengan kop surat resmi Dinas Perhubungan Provinsi Banten dan siap disimpan sebagai PDF atau dicetak langsung.</p>
+
+                  {!isPenelitian ? (
+                    <div className="p-6 rounded-2xl border-2 border-dishub-navy/20 bg-gradient-to-br from-slate-50 to-amber-50/40 space-y-4">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-dishub-navy text-dishub-gold flex items-center justify-center shrink-0"><Award className="w-6 h-6" /></div>
+                        <div>
+                          <h4 className="font-bold text-dishub-navy text-base">Sertifikat Selesai {currentParticipant.jenisKegiatan} &amp; Daftar Nilai</h4>
+                          <p className="text-sm text-slate-600 mt-1">Mencakup sertifikat resmi bertanda tangan Kepala Dinas Perhubungan Provinsi Banten beserta lampiran tabel nilai evaluasi dari Pembimbing Lapangan.</p>
+                        </div>
+                      </div>
+                      <div className="pt-2">
+                        <button onClick={() => onOpenPrint({ type: 'sertifikat', participant: currentParticipant })} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white font-semibold text-sm shadow-md transition">
+                          <Printer className="w-4 h-4 text-dishub-gold" /> Preview &amp; Cetak Sertifikat Selesai {currentParticipant.jenisKegiatan}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-6 rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-slate-50 to-purple-50/40 space-y-4">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-dishub-navy text-dishub-gold flex items-center justify-center shrink-0"><FileText className="w-6 h-6" /></div>
+                        <div>
+                          <h4 className="font-bold text-dishub-navy text-base">Surat Keterangan Telah Melakukan Penelitian</h4>
+                          <p className="text-sm text-slate-600 mt-1">Surat keterangan resmi sebagai syarat kelengkapan sidang skripsi/tugas akhir dengan mencantumkan judul penelitian:</p>
+                          <p className="text-sm font-semibold italic text-purple-950 mt-2">"{currentParticipant.judulPenelitian}"</p>
+                        </div>
+                      </div>
+                      <div className="pt-2">
+                        <button onClick={() => onOpenPrint({ type: 'penelitian', participant: currentParticipant })} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-dishub-navy hover:bg-dishub-blue text-white font-semibold text-sm shadow-md transition">
+                          <Printer className="w-4 h-4 text-dishub-gold" /> Preview &amp; Cetak Surat Keterangan Penelitian
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      // =========================================================
+      // 8. MAIN APP
+      // =========================================================
+      function App() {
+        const [activeRole, setActiveRole] = useState('public');
+        const [printDoc, setPrintDoc] = useState(null);
+
+        const [participants, setParticipants] = useState(() => {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
+          } catch (err) {
+            console.error('Gagal membaca localStorage:', err);
+          }
+          return INITIAL_PARTICIPANTS;
+        });
+
+        useEffect(() => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(participants));
+          } catch (err) {
+            console.error('Gagal menyimpan ke localStorage:', err);
+          }
+        }, [participants]);
+
+        const pendingCount = participants.filter((p) => p.status === 'Menunggu Verifikasi').length;
+
+        const handleRegister = (newParticipant) => setParticipants((prev) => [newParticipant, ...prev]);
+
+        const handleApprove = (id, bidangPenempatan, pembimbingLapangan) => {
+          setParticipants((prev) =>
+            prev.map((p) =>
+              p.id === id
+                ? {
+                    ...p,
+                    status: 'Diterima',
+                    bidangPenempatan,
+                    pembimbingLapangan,
+                    alasanPenolakan: null,
+                    nilai: p.jenisKegiatan !== 'Penelitian' && !p.nilai ? { disiplin: 90, teknis: 88, kerjasama: 90, etika: 92 } : p.nilai,
+                  }
+                : p
+            )
+          );
+        };
+
+        const handleReject = (id, alasanPenolakan) => {
+          setParticipants((prev) =>
+            prev.map((p) => (p.id === id ? { ...p, status: 'Ditolak', bidangPenempatan: null, pembimbingLapangan: null, alasanPenolakan } : p))
+          );
+        };
+
+        const handleUpdateNilai = (id, nilaiBaru) => {
+          setParticipants((prev) => prev.map((p) => (p.id === id ? { ...p, nilai: nilaiBaru } : p)));
+        };
+
+        const handleCheckIn = (participantId) => {
+          const now = new Date();
+          const newRecord = {
+            id: `PR-${Date.now()}`,
+            tanggal: now.toISOString().split('T')[0],
+            waktuMasuk: now.toTimeString().slice(0, 5),
+            waktuPulang: null,
+            lokasi: 'Kantor Dishub Provinsi Banten - KP3B Curug, Serang (Terverifikasi 35m)',
+            status: 'Hadir',
+          };
+          setParticipants((prev) => prev.map((p) => (p.id === participantId ? { ...p, presensi: [...(p.presensi || []), newRecord] } : p)));
+        };
+
+        const handleCheckOut = (participantId, presensiId) => {
+          const timeStr = new Date().toTimeString().slice(0, 5);
+          setParticipants((prev) =>
+            prev.map((p) =>
+              p.id === participantId
+                ? { ...p, presensi: (p.presensi || []).map((pr) => (pr.id === presensiId ? { ...pr, waktuPulang: timeStr } : pr)) }
+                : p
+            )
+          );
+        };
+
+        const handleAddLogbook = (participantId, logEntry) => {
+          setParticipants((prev) => prev.map((p) => (p.id === participantId ? { ...p, logbook: [...(p.logbook || []), logEntry] } : p)));
+        };
+
+        const handleAddPenelitianLog = (participantId, logEntry) => {
+          setParticipants((prev) => prev.map((p) => (p.id === participantId ? { ...p, logPenelitian: [...(p.logPenelitian || []), logEntry] } : p)));
+        };
+
+        const handleResetDemo = () => {
+          if (window.confirm('Kembalikan seluruh data simulasi SIMAGANG ke data awal?')) {
+            localStorage.removeItem(STORAGE_KEY);
+            setParticipants(INITIAL_PARTICIPANTS);
+          }
+        };
+
+        return (
+          <React.Fragment>
+            <div className={`min-h-screen flex flex-col ${printDoc ? 'print:hidden' : ''}`}>
+              <Navbar activeRole={activeRole} setActiveRole={setActiveRole} pendingCount={pendingCount} onResetDemo={handleResetDemo} />
+              <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                {activeRole === 'public' && <PublicPortal participants={participants} onRegister={handleRegister} onOpenPrint={setPrintDoc} />}
+                {activeRole === 'admin' && <AdminDashboard participants={participants} onApprove={handleApprove} onReject={handleReject} onUpdateNilai={handleUpdateNilai} />}
+                {activeRole === 'participant' && (
+                  <ParticipantPortal
+                    participants={participants}
+                    onCheckIn={handleCheckIn}
+                    onCheckOut={handleCheckOut}
+                    onAddLogbook={handleAddLogbook}
+                    onAddPenelitianLog={handleAddPenelitianLog}
+                    onOpenPrint={setPrintDoc}
+                  />
+                )}
+              </main>
+              <footer className="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+                © 2026 Dinas Perhubungan Provinsi Banten • SIMAGANG (Sistem Informasi Pendataan Magang, PKL, dan Penelitian)
+              </footer>
+            </div>
+            <PrintPreviewModal docState={printDoc} onClose={() => setPrintDoc(null)} />
+          </React.Fragment>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>
+```
+
+---
+
+### Opsi 2: Build Production dari Proyek Vite (Untuk Hosting / Server)
+
+Jika Anda ingin melakukan *build* folder proyek Vite React sebelumnya menjadi file statis siap upload ke server/cPanel/Vercel/Netlify:
+
+```bash
+npm install
+npm run build
+```
+
+Hasil build akan otomatis terbentuk di folder **`dist/`** (`dist/index.html` + `dist/assets/`). Anda bisa menguji hasil build tersebut secara lokal dengan menjalankan:
+
+```bash
+npm run preview
+```
